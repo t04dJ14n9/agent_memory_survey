@@ -30,11 +30,12 @@ The workspace already has related tracks whose summarized papers can seed the su
 - General LLM inference or static-generation KV-cache work with no Agent angle.
 - Generic context or caching techniques from before 2023.
 - Implementing or benchmarking the new framework.
-## Key Papers (105 total)
+## Key Papers (167 total)
 - [paper:abhyankar2024_infercept_efficient_intercept] InferCept: Efficient Intercept Support for Augmented Large Language Model Inference: InferCept keeps context state across tool/environment interceptions instead of discarding and recomputing it (recompute was 37-40% of forwarding time)
 - [paper:annapureddy2026_epistemics_agent_memory] The Epistemics of Agent Memory: Measuring, and Governing, the Consolidation Decision in Long-Horizon LLM Agents: Studies the consolidation decision (keep, compress, abstract, forget) in long-horizon agents with learned boundaries, ConsolidationBench and governed 
+- [paper:arif2026_intentaware_caching_efficient] Intent-Aware Caching for Efficient LLM Serving
+- [paper:arslan2026_nexus_depthadaptive_kvcache] Nexus: Depth-Adaptive KV-Cache Splicing and Retrieval-Decoupled Tool Routing for Agentic LLMs on Unified Memory
 - [paper:bamidele2026_amvl_lifecyclemanaged_agent] AMV-L: Lifecycle-Managed Agent Memory for Tail-Latency Control in Long-Running LLM Systems: AMV-L manages agent memory items with utility-scored lifecycle tiers and bounded tier-aware retrieval, cutting p99 latency 4.4x and raising throughput
 - [paper:bian2025_tokencake_kvcachecentric_serving] TokenCake: A KV-Cache-centric Serving Framework for LLM-based Multi-Agent Applications: TokenCake offloads idle agents' KV during function calls with predictive upload and partitions GPU KV memory by agent-graph and runtime priority, cutt
 - [paper:bian2026_tokendance_scaling_multiagent] TokenDance: Scaling Multi-Agent LLM Serving via Collective KV Cache Sharing: TokenDance shares KV collectively across multi-agent All-Gather rounds and stores sibling caches as block-sparse diffs from a master copy (11-17x comp
-- [paper:chang2026_from_llm_inference] From LLM Inference to Agentic Workloads: Characterization and Implications for Serving Systems: AgentSysBench characterizes ten agentic applications and finds task-aware serving, state offloading (4.6x less memory) and tool-result caching (35.2% 
-- [paper:chatterjee2026_pace_keeping_right] PACE
+- [paper:chang2026_from_llm_inference] From LLM Inference to Agentic Workload
