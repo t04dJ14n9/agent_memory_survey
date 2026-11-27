@@ -92,3 +92,13 @@ Also surfaced: PACE arXiv:2611.10240 (plan-aware KV retention plus bounded posit
 - Post-review housekeeping (not re-scored): MemSkill id and reference; "(arXiv / DOI)" column headers; wiki 183 pages.
 - Remaining minor objections: the Octopus/HeMeR wiki pages are abstract-filled; some leads are deliberately uncited (non-original security survey, general KV work SeKV/MemServe, AAFLOW+).
 - Review record: `review-stage/AUTO_REVIEW.md` (all raw responses), `review-stage/REVIEWER_MEMORY.md`, `review-stage/REVIEW_STATE.json` (status completed).
+
+## 2026-11-28 — Final checks after review
+
+- `verify_papers.py` run on the 18 cited arXiv papers added after the module runs (recovered venue papers, reviewer leads, namesake): PASS, 18/18. §0.2 reworded so that the verification and extraction claims match what was done.
+- Audited the four later wiki enrichments (AgentInfer, 2611.34147, KEEP, agent-native memory study): no frontmatter, Connections or Abstract changes; no TODO markers left.
+- §0.4 gained a row for the brief's Module 3 operations; "cross-task migration" is marked thin (no located agent work).
+- `notes/x_cross.md` got a dated correction (AgentInfer compression→KV link; KEEP row; HeMeR substrate; CLM Suffix Cache Reuse).
+- Review tracing: `save_trace.sh` was not run (the Cursor bridge is not one of the skill's traced backends). The verbatim reviewer responses are `review-stage/ROUND_{1..4}_RESPONSE.md`, also embedded in `review-stage/AUTO_REVIEW.md` and `review-stage/REVIEWER_MEMORY.md`.
+- The final review score (9.5/10, "ready") applies to commit `572878e`. The MemSkill id/reference, "(arXiv / DOI)" headers and these final-check edits came after it and were not re-reviewed.
+- Housekeeping note: downloaded PDFs are local and git-ignored. `.aris/survey-run.jsonl` (this run's stream log, untracked) contains the proxy credential in clear text from an early environment check; it was never committed.
