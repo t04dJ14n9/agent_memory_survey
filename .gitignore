@@ -1,3 +1,6 @@
 __pycache__/
 .aris/traces/
 .aris/tmp/
+literature/pdfs/*.pdf
+.aris/cache/
+.aris/verify-papers/

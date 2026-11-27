@@ -30,11 +30,11 @@ The workspace already has related tracks whose summarized papers can seed the su
 - General LLM inference or static-generation KV-cache work with no Agent angle.
 - Generic context or caching techniques from before 2023.
 - Implementing or benchmarking the new framework.
-## Key Papers (10 total)
+## Key Papers (26 total)
+- [paper:hao2026_selfgc_selfgoverning_context] Self-GC: Self-Governing Context for Long-Horizon LLM Agents: Self-GC treats context as indexed objects (user turns, tool spans, skill state) whose fold/mask/prune lifecycle a side-channel planner proposes and th
+- [paper:he2026_inmodel_context_compression] In-Model Context Compression with Agentic Soft Tokens for Long-Horizon LLM Agents: ASTC uses a hybrid Gated-DeltaNet/attention model's recurrent state to turn already-absorbed agent context into soft tokens while keeping exact values
+- [paper:kang2025_acon_optimizing_context] ACON: Optimizing Context Compression for Long-horizon LLM Agents: ACON optimizes natural-language compression guidelines from failure analysis for both history and observation compression, cutting peak tokens 26-54% 
 - [paper:li2025_efficient_multiadapter_llm] Efficient Multi-Adapter LLM Serving via Cross-Model KV-Cache Reuse with Activated LoRA: Extending vLLM with Activated LoRA (aLoRA), base-aligned block hashing, and activation-aware masking enables cross-model KV-cache reuse across multi-t
 - [paper:li2026_memt10_towards_memorynative] MemT-1.0: Towards Memory-Native Evolution: MemT-1.0 builds memory-native foundation models using Gated DeltaNet-2 token-level updates and Mixture-of-Storage, achieving 1.86x faster inference an
 - [paper:li2026_user_engram_internalizing] User as Engram: Internalizing Per-User Memory as Local Parametric Edits: User as Engram stores per-user facts as surgical, composable edits in an Engram model's hash-keyed memory table while sharing one reasoning adapter, a
-- [paper:liu2026_livemem_maintaining_memory] LiveMem: Maintaining Memory State Continuity in Long-Running LLM Inference: LiveMem augments full-attention LLMs with a fixed-capacity persistent memory state and state-aware serving to maintain information continuity after ac
-- [paper:ramesh2026_can_assistant_really] Can an AI Assistant Really Forget? Auditable Deletion from Addressable Memory: Auditable deletion via a support-vector gate in frozen Gemma 3 removes exchange-specific memory rows with under 2% perplexity cost, though per-record 
-- [paper:wang2026_memory_cache_exact] Memory as a cache: Exact context reuse and deletion by construction: SMem encodes context blocks independently and attends to their union via cross-attention, making KV memory composable at arbitrary block positions and
-- [paper:xie2026_can_agents_forget] Can Agents Forget When Asked? A Benchmark for Memory Unlearning in LLM Agents: Bemula benchmarks explicit memory unlearning across six mainstream LLM agent memory systems, r
+- [paper:lindenbauer2025_complexity_trap_simple] The Complexity Trap: Simple Observation Masking Is as Efficient as LLM Summarization for Agent Context Management: In SWE-agent on SWE-bench Verified, masking old o

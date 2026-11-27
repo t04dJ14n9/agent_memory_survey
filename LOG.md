@@ -28,3 +28,10 @@ Queries run on the arXiv API (hits in brackets): `all:KVTether` [1], `all:"KV Te
 | Cache Engineering | Found | arXiv:2610.28577, "Cache Engineering for Agents" (Fu, Wang et al., 2026-10-20); proposes the cache-engineering scheme and the AKV serving engine. |
 
 Also surfaced: PACE arXiv:2611.10240 (plan-aware KV retention plus bounded positions for long-horizon agents).
+
+## 2026-11-28 — Stage 2a: `/research-lit` Module 1 (Agent context management)
+
+- Sources that answered: arXiv API (19 queries via `arxiv_fetch.py`), OpenAlex (4 queries), WebSearch (3 queries). Semantic Scholar: HTTP 429, contributed nothing. Local library: empty (WARN).
+- 45 candidates, all verified by `verify_papers.py` (PASS, 45/45 via arXiv). Extraction: 8 read-only `aris-fanout-leaf` shards on abstracts; shard 8 did not return after a session restart and was processed by the one allowed sequential fallback. Coverage 45/45. Notes: `notes/m1_context.md`.
+- PDFs read in part (downloaded to `literature/pdfs/`, now git-ignored): MemGPT 2310.08560, Complexity Trap 2508.21433, ACON 2510.00615, Context-Folding 2510.11967, Don't Break the Cache 2601.06007.
+- Wiki: ingested 16 Module 1 papers (titles checked against the intended ids). Wiki total 26.
