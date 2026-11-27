@@ -19,34 +19,40 @@ added: 2026-11-27T16:04:56Z
 Bemula benchmarks explicit memory unlearning across six mainstream LLM agent memory systems, revealing that none pass more than 1.5% of forget requests end to end.
 
 ## Problem / Gap
-_TODO._
+Existing memory benchmarks evaluate only memory writing, retrieval and organization, so whether agents can forget at the user's explicit request remains under-evaluated. A memory system should remove exactly what was requested and keep the rest intact.
 
 ## Method
-_TODO._
+Bemula comprises 50 multi-session dialogue instances, 135 forget requests of six types, and 1,742 test questions. Each dialogue has a control version without the requests, so only systems that stored the target earn forgetting credit. Five test suites measure storage, removal of the requested information, preservation of unrelated memories, relearning of similar facts, and resistance to extraction attacks.
 
 ## Key Results
-_TODO._
+- Six mainstream memory systems under three backbone LLMs (plus the Full Context LLM on two of them): no system passes more than 1.5% of forget requests end to end, and most pass none at all.
+- Systems either leave the requested information extractable under simple attacks or delete far more than requested.
 
 ## Assumptions
-_TODO._
+- A forget request should delete exactly the requested information and preserve unrelated memories.
+- Credit for forgetting is valid only when the control (no-request) version shows the target was stored.
 
 ## Limitations / Failure Modes
-_TODO._
+- Scope is dialogue-based memory systems; unlearning of KV-cache or context-level residue (not evaluated in abstract).
+- Benchmark is small (50 dialogue instances, 135 forget requests); no unlearning method is proposed, only evaluation.
 
 ## Reusable Ingredients
-_TODO._
+- Paired control dialogues that isolate forgetting from never-stored information.
+- Five-suite protocol: storage, removal, preservation, relearning, extraction-attack resistance.
+- Six forget-request types as a taxonomy for deletion requirements.
 
 ## Open Questions
-_TODO._
+- How can memory designs delete exactly the requested content without over-deleting or leaving it extractable?
+- Does forgetting at the memory layer propagate to derived artifacts such as cached KV states?
 
 ## Claims
-_TODO._
+_No claims tracked yet — populate via /proof-checker._
 
 ## Connections
 _Edges are recorded in `graph/edges.jsonl`; summarize here for human readers._
 
 ## Relevance to This Project
-_TODO._
+Provides evidence and an evaluation protocol for the deletion/forgetting gap in agent memory management, a requirement a joint context-memory-cache framework must meet. It motivates comparing with cache-level exact deletion approaches.
 
 ## Abstract (original)
 
