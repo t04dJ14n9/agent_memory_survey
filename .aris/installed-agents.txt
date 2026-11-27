@@ -1,0 +1,6 @@
+version	1
+repo_root	/data/home/toadjiang/ghq/github.com/t04dJ14n9/auto-research/aris_repo
+project_root	/data/home/toadjiang/ghq/github.com/t04dJ14n9/auto-research/agent_memory_survey
+generated	2026-11-27T15:59:41Z
+kind	name	source_rel	target_rel	mode
+agent	aris-fanout-leaf	agents/aris-fanout-leaf.md	.claude/agents/aris-fanout-leaf.md	symlink
