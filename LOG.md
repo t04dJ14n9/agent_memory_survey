@@ -84,3 +84,11 @@ Also surfaced: PACE arXiv:2611.10240 (plan-aware KV retention plus bounded posit
 
 - Round 1 fixes committed (`c230327`): AgentInfer/KEEP/HeMeR coupling corrected; Plans Fade Fast reworded; Module 2 restructured to five dimensions; §4.4 split into two claims; §7.4 design rule (approximate reuse vs strict deletion); roles, venues and references reconciled; 14 reviewer-suggested papers verified on arXiv and added. While fixing, I found KEEP runs inside vLLM and corrected my own claim.
 - **Round 2 score: 8/10, verdict "almost"** (up from 7). Remaining: propagate KEEP and CLM's Suffix Cache Reuse to §3.5/§4.2/G4; inline role tags (LMCache, MemAgent long-context, Dynamic Cheatsheet, MemOS vision) and dialogue-role wording; one venue rule in §0.2 and §9 with consistent OpenAlex handling; KEEP single-request scope; optional DOI-only papers.
+
+## 2026-11-28 — Stage 4: review loop, Rounds 3–4 and close
+
+- Round 2 fixes committed (`21ea094`). **Round 3: 9/10, "almost"** (stale P5 statement, M–K list, G9 pointer, depth accounting). Fixes committed (`7062681`, `572878e`); during this round the reviewer's SMem/Bemula depth reading was disputed with evidence from `research-wiki/log.md`, and the reviewer agreed in Round 4.
+- **Round 4 (final): 9.5/10, verdict "ready".** The loop stopped at the 4-round maximum. Scores: 7 → 8 → 9 → 9.5.
+- Post-review housekeeping (not re-scored): MemSkill id and reference; "(arXiv / DOI)" column headers; wiki 183 pages.
+- Remaining minor objections: the Octopus/HeMeR wiki pages are abstract-filled; some leads are deliberately uncited (non-original security survey, general KV work SeKV/MemServe, AAFLOW+).
+- Review record: `review-stage/AUTO_REVIEW.md` (all raw responses), `review-stage/REVIEWER_MEMORY.md`, `review-stage/REVIEW_STATE.json` (status completed).

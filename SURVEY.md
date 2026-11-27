@@ -22,7 +22,7 @@ Two borderline groups are handled explicitly. (i) **Dialogue-evaluated memory sy
 | Extraction | Abstract-level extraction by read-only fan-out workers, 100% coverage. Full text (PDF) read in part, by the author or by the wiki-enrichment workers, for the 24 papers marked **F** in §9. |
 | Numbers | Every number in this survey is taken from the cited paper's abstract or PDF text. "Up to", averages and baselines are kept as the paper states them. Where a paper's abstract and body disagree, both are reported. |
 | Venues | Stated only when an arXiv comment or journal-ref, a proceedings DOI, the venue's own page or proceedings PDF URL (including such URLs reported by OpenAlex), or the paper's camera-ready PDF gives it. Otherwise "arXiv preprint". |
-| Knowledge base | `research-wiki/` (182 paper pages: one for each of the 181 cited papers (179 arXiv + 2 DOI-only) and one for the out-of-scope namesake arXiv:2607.25915 used only for disambiguation; 26 core pages have filled analysis sections, 22 of them from full text and 4 from the abstract only (Octopus and HeMeR, whose PDFs the author read for specific checks, hence F in §9; Bemula and SMem, which stay A); gaps G1–G12 are mirrored in `research-wiki/gap_map.md`). Notes per module: `notes/m1_context.md`, `notes/m2_memory.md`, `notes/m3_kv.md`, `notes/x_cross.md`. |
+| Knowledge base | `research-wiki/` (183 paper pages: one for each of the 182 cited papers (180 arXiv + 2 DOI-only) and one for the out-of-scope namesake arXiv:2607.25915 used only for disambiguation; 26 core pages have filled analysis sections, 22 of them from full text and 4 from the abstract only (Octopus and HeMeR, whose PDFs the author read for specific checks, hence F in §9; Bemula and SMem, which stay A); gaps G1–G12 are mirrored in `research-wiki/gap_map.md`). Notes per module: `notes/m1_context.md`, `notes/m2_memory.md`, `notes/m3_kv.md`, `notes/x_cross.md`. |
 
 **Scope of absence claims.** When this survey says "no located work does X", it means none of the ≈190 verified candidates (and nothing else the searches returned) does X as of 2026-11-28. Closed production systems are not covered.
 
@@ -73,7 +73,7 @@ Each enumerated item of the brief maps to the sections that cover it. "Thin" mar
 
 The brief's five governance operations map onto the rows as follows. *Prefix reuse*: C9. *Suffix preservation*: C1, C5 and Penelope in §3.3.1. *Dynamic summarization*: C2, C3. *Redundancy cleaning*: C1, C6, C7. *Semantic filtering*: C6, C8.
 
-| # | Class | Mechanism | Representative work (arXiv) | Depth |
+| # | Class | Mechanism | Representative work (arXiv / DOI) | Depth |
 |---|---|---|---|---|
 | C1 | Masking / truncation / sliding window | Drop or placeholder old observations; keep a recent window | Complexity Trap 2508.21433; DeepMiner dynamic window 2510.08276; masking regime map 2606.00408 | F / A / A |
 | C2 | LLM summarization / compaction | Periodically rewrite history into a summary | ReSum 2509.13313; ACON 2510.00615; SUPO 2510.06727; PAACE 2512.16970; CoMem (asynchronous) 2605.30842 | A / F / A / A / A |
@@ -142,7 +142,7 @@ The brief's five governance operations map onto the rows as follows. *Prefix reu
 
 **(a) By memory type (the brief's hierarchy).**
 
-| Type | Storage form | Retrieval | Update | Forgetting | Distillation | Representative (arXiv) |
+| Type | Storage form | Retrieval | Update | Forgetting | Distillation | Representative (arXiv / DOI) |
 |---|---|---|---|---|---|---|
 | **Transient context memory** (what is in the prompt / KV now) | prompt tokens and their KV | positional (attention) | append, edit (Module 1) | masking, eviction, KV drop | summarization, folding | MemGPT main context 2310.08560; LiveMem bounded KV window 2608.02515; MemOS activation memory 2507.03724; Module 1 methods |
 | **Short-term working memory** | compact state or summaries within a task | always in context | rewritten each turn or step | overwritten | merged into the state | MEM1 2506.15841; AgeMem STM tools (RETRIEVE/SUMMARY/FILTER) 2601.01885; CAT short-term interactions 2512.22087; MemoryOS short-term tier 2506.06326; MIRIX core memory 2507.07957 |
@@ -154,7 +154,7 @@ The brief's five governance operations map onto the rows as follows. *Prefix reu
 
 **(c) By management innovation (the brief's five agent-specific innovations).**
 
-| Innovation | What has been done (arXiv) | Evidence level |
+| Innovation | What has been done (arXiv / DOI) | Evidence level |
 |---|---|---|
 | **Memory lifecycle governance** | MemOS lifecycle states, versioning and audit (2507.03724); AMV-L utility-scored lifecycle tiers, 3.1x throughput and 4.4x lower p99 latency vs TTL retention (2603.04443); governed consolidation with poison resistance, reversibility and audit (2609.33013); ChronoMem version control and semantic rollback (2607.27773); retrieval admissibility across principals and lifecycle states (2610.07309) | strong (system and governance designs); weak on measured end-to-end guarantees |
 | **Semantic memory filtering** | AgeMem FILTER (2601.01885); Oblivion uncertainty-gated reads, up to 73% lower token cost at 120K-token spans (2604.00131); LightMem sensory filtering (2510.18866); MemAgent routing across heterogeneous providers, +10.0% average accuracy (2609.32521); FluxMem structure selection (2602.14038) | moderate |
@@ -182,7 +182,7 @@ The brief's five governance operations map onto the rows as follows. *Prefix reu
 | Structured graph / linked notes (Zep, A-MEM, G-Memory, H-MEM) | relational and temporal facts; multi-agent collaboration traces | multi-hop and temporal reasoning (Zep 2501.13956: 94.8% vs MemGPT 93.4% on DMR) | in-place updates rewrite stored text; graph maintenance cost (Mem0g search latency higher than Mem0, 2504.19413) |
 | OS-style hierarchical tiers (MemGPT, MemoryOS, MIRIX, MemOS) | long-running assistants | explicit promotion/demotion between tiers | tier policies are heuristic; only MemOS includes the KV tier, and it is not evaluated in a serving engine |
 | Experience / skill memory (AWM, Memp, ReasoningBank, Voyager) | repeated task families, web and embodied agents | large task-level gains; transferable | needs reliable success signals; quality scores do not predict transfer (ρ = −0.24, 2609.33013) |
-| Learned memory operations (Memory-R1, Mem-α, AgeMem, MemSkill) | long-horizon agents with sparse rewards | learns what to store and forget (Memory-R1 trains on 152 QA pairs) | training cost; fixed tool sets; text-level only |
+| Learned memory operations (Memory-R1 2508.19828, Mem-α 2509.25911, AgeMem 2601.01885, MemSkill 2602.02474) | long-horizon agents with sparse rewards | learns what to store and forget (Memory-R1 trains on 152 QA pairs) | training cost; fixed tool sets; text-level only |
 | Parametric memory (RPMem, User as Engram) | per-user or per-agent persistence | constant update cost; no context tokens (User as Engram: ~33,000x smaller footprint than per-user LoRA) | deletion is hard (auditable deletion still leaves detectable traces, 2607.27539); training required |
 | Latent / memory-native models (Metis 2607.26760, MemT-1.0 2610.26825, LiveMem 2608.02515, MSA 2603.23516) | very long streams; continuity after context turnover | memory state survives context eviction; MemT-1.0: 1.86x end-to-end speedup and 66x less persistent storage than full-context KV at 128K | new architectures and serving paths; prefix caching for recurrent states is still an open serving problem (HiState 2610.41508) |
 | KV-as-memory (MemOS activation memory, persistent Q4 KV 2603.04428, BIO-MEMART 2609.08566) | hot, stable memory; edge multi-agent | skips prefill (Q4 KV reload: TTFT up to 136x faster than re-prefill) | model-specific; position and context dependence of KV (§3.5, §4.3) |
@@ -215,7 +215,7 @@ The brief's five governance operations map onto the rows as follows. *Prefix reu
 
 ### 3.2 Classification of mainstream methods (the brief's six techniques)
 
-| # | Technique | Key idea | Representative work (arXiv) | Agent-specific? |
+| # | Technique | Key idea | Representative work (arXiv / DOI) | Agent-specific? |
 |---|---|---|---|---|
 | K1 | **Prefix cache reuse**, agent-tuned | Keep reusable prefixes (system prompt, tool definitions, history) resident; agent-aware eviction and prefetch | SGLang 2312.07104 (substrate); Penelope 2611.00391; RR-Evict 2609.32278 (P99 TTFT up to −75.4% vs LRU); KVFlow 2507.07400 (up to 2.19x vs SGLang hierarchical cache); CacheScout 2608.14624 (hit rate +10–18 points); PBKV 2605.06472; MORTIS 2611.08638; HiState 2610.41508; ThunderAgent 2602.13692 (program-aware scheduling of KV and tool assets, 1.5–3.6x serving throughput) | yes (substrate: partly) |
 | K2 | **Cross-turn retention across tool pauses** | Do not evict KV while the agent waits on a tool; offload by idleness | InferCept 2402.01869; Continuum 2511.02230; MORI 2606.00866 (+64% throughput, −72% p90 TTFT); TokenCake 2510.18586 (latency up to −47.06%); client-side keepalive vs provider TTL 2607.19214 (post-pause cost up to 12.5x lower) | yes |
@@ -334,7 +334,7 @@ The claim is split into two narrower, separately falsifiable statements. Both ar
 
 ## 5. Consolidated pain points
 
-| # | Pain point | Layer(s) | Strongest evidence (arXiv) |
+| # | Pain point | Layer(s) | Strongest evidence (arXiv / DOI) |
 |---|---|---|---|
 | P1 | Context edits throw away reusable KV, so context saving ≠ cost saving | C→K | 2610.28577 (trim 1.85x cost); 2609.32961 (1/3 tokens, 20–80% longer); 2508.21433 |
 | P2 | Context managers are blind to cache state; cache managers are blind to context semantics | C↔K | 2611.26980; 2609.39819; 2610.06597 |
@@ -506,6 +506,7 @@ Reading depth: **F** = full text (PDF) read in part, by the author or by the wik
 | arXiv:2601.18285 | U-Fold | U-Fold: Dynamic Intent-Aware Context Folding for User-Centric Agents | Su et al. | 2026 | Findings of ACL 2026, DOI 10.18653/v1/2026.findings-acl.897 | A | agent |
 | arXiv:2601.18642 | FadeMem | FadeMem: Biologically-Inspired Forgetting for Efficient Agent Memory | Wei et al. | 2026 | arXiv preprint | A | agent (dialogue-evaluated) |
 | arXiv:2602.01053 | LRAgent | LRAgent: Efficient KV Cache Sharing for Multi-LoRA LLM Agents | Jeon et al. | 2026 | ICML 2026 (arXiv journal-ref) | A | agent |
+| arXiv:2602.02474 | MemSkill | MemSkill: Learning and Evolving Memory Skills for Self-Evolving Agents | Zhang et al. | 2026 | arXiv preprint | A | agent |
 | arXiv:2602.02579 | ProphetKV | ProphetKV: User-Query-Driven Selective Recomputation for Efficient KV Cache Reuse in Retrieval-Augmented Generation | Wang et al. | 2026 | arXiv preprint | A | contrast |
 | arXiv:2602.07962 | LOCA-bench | LOCA-bench: Benchmarking Language Agents Under Controllable and Extreme Context Growth | Zeng et al. | 2026 | arXiv preprint | A | agent |
 | arXiv:2602.12108 | StateLM (Pensieve Paradigm) | The Pensieve Paradigm: Stateful Language Models Mastering Their Own Context | Liu et al. | 2026 | arXiv preprint | A | agent |
