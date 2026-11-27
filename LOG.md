@@ -44,3 +44,11 @@ Also surfaced: PACE arXiv:2611.10240 (plan-aware KV retention plus bounded posit
 - Main counterexample to an "unintegrated" thesis: MemOS treats KV cache as a memory type with lifecycle and migration. The survey must scope the integration claim around it (no serving-engine prefix-cache integration, no agent-side context editing in its KV path).
 - Wiki: ingested 28 Module 2 papers (titles checked). Wiki total 54.
 - Module 3 notes started (`notes/m3_kv.md`) from the four named-system PDFs.
+
+## 2026-11-28 — Stage 2c: `/research-lit` Module 3 (Agent-specific KV-cache reuse)
+
+- Sources that answered: arXiv API (30 queries), OpenAlex (3 queries), WebSearch (1 query), local PDFs (KVTether, Penelope, Cache Engineering, AgentKVShift, Don't Break the Cache). Semantic Scholar: HTTP 429 again (unavailable all day).
+- 50 candidates, all verified (PASS, 50/50 via arXiv). 8 leaf shards (haiku), all returned; coverage 50/50. Notes: `notes/m3_kv.md`.
+- PDFs read in part: the four named systems plus Continuum 2511.02230.
+- Finding that reshapes the cross-cutting section: by late 2026 there is active harness↔engine co-design for context↔KV (KVTether, Cache Engineering/AKV, Leyline, HEAR, Contexture, CacheScout, plus Self-GC and ReFold on the context side). The integration claim must be scoped to what these leave out: long-term/cross-session memory as a participant, and one lifecycle/consistency model across all three layers.
+- Wiki: ingested 35 Module 3 papers (titles checked). Wiki total 89.
