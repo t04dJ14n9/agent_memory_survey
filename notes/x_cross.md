@@ -1,0 +1,41 @@
+# Cross-cutting notes — coupling of Context (C), Memory (M), KV cache (K)
+
+Source run: `/research-lit` cross-cutting, 2026-11-28. Sources that answered: arXiv API (12 queries), OpenAlex (3), WebSearch (2), local PDFs. Semantic Scholar 429.
+Candidate set: 24 papers, all verified (PASS). 4 leaf shards (sonnet, because the layer-coupling reading needs judgment), all returned; coverage 24/24 (`coverage_complete = true`).
+Evidence shards: `.aris/verify-papers/research-lit-evidence/x-shard{1..4}.json`. Layer tags are "explicitly stated in the abstract" only.
+
+## Coupling matrix (abstract-level; plus papers from modules 1–3 that couple layers)
+
+| arXiv | System | Layers | Explicit coupling | What it leaves out (per abstract / my reading) |
+|---|---|---|---|---|
+| 2611.06956 | Octopus (latent-KV multi-agent RL) | C, M, K | episodes as GPU-resident DAG over radix cursors: fork shares parent KV O(1), rewind restores recurrent checkpoints, read_thread mounts sibling KV pages; KV spliced only into full-attention layers so recurrent "working memory" is not overwritten; DAG-GRPO. 89.6% KV hit; hijacking 57.9%→2.7%; BrowseComp-Plus 49.6% (Qwen3.5-4B) | memory = in-episode recurrent working memory, not cross-session long-term memory; no forgetting/deletion governance |
+| 2611.16487 | HeMeR (NeurIPS 2026 Oral per arXiv comment) | M, K | memory-content updates (declarative, procedural, working) trigger reconciliation of only affected KV; unchanged memory KV reused. 83.20% real-world success; step 2.94→1.87 s vs MemRL | embodied agents; no harness context editing; no deletion/governance |
+| 2512.18337 | AgentInfer | C, M, K | AgentCompress asynchronously distils/reorganizes agent memory; AgentSAM speculative decoding reuses multi-session semantic memory; AgentSched cache-aware scheduler. >50% fewer ineffective tokens; 1.8–2.5x speedup | abstract does not link memory or context edits to KV state |
+| 2609.08566 | BIO-MEMART | M, K | KV blocks as external memory substrate with biometric access control; prefill tokens 18,781.96→28.57 | access control only; no lifecycle beyond retrieval |
+| 2603.23516 | MSA (Memory Sparse Attention) | M, K | end-to-end memory model to 100M tokens with KV compression + Memory Parallel; <9% degradation 16K→100M | model architecture, not agent harness |
+| 2608.15939 | Aborted but Not Forgotten | C, K | logical rollback of transcript does not compose with retained KV: retained KV alone flips a protected effect in 25/63 cells, attacker tokens absent in all 63; rebuilding cache closes all; reproduces on HF Transformers cache reuse and LangGraph time-travel; transaction-local cache restoration fixes it | — (evidence of a cross-layer consistency gap) |
+| 2606.17016 | TokenPilot | C, K | pruning/eviction mutate sequences → prefix mismatch and cache invalidation; ingestion-aware compaction stabilizes prefixes; lifecycle-aware batched eviction. Cost −61%/−56% (isolated), −61%/−87% (continuous) on PinchBench, Claw-Eval | no long-term memory |
+| 2607.00151 | SmoothAgent | C, K | context transformations invalidate KV; lookahead programming prepares transformed KV asynchronously; TTFT up to 11.9x lower | no memory |
+| 2611.08638 | MORTIS | C, K | compiler analysis of typed prompt components → reorder for prefix reuse; guide retention/eviction/prefetch; 1.99x JCT vs SGLang | limited to typed-function-call frameworks |
+| 2611.12304 | Evolving Infra | C, K | agent-aware distributed KV manager uses signals from agent context management; up to 4.1x latency, 14x P95 TTFT vs Dynamo; 256 GB300 | no memory |
+| 2611.34147 | Letting models manage own context | C, K | model-driven compaction via context API; KV reuse of unchanged part cuts prefill up to 15%/request | no memory |
+| 2608.20397 | Nexus | C, K | compiled tool-schema KV spliced into live context; RoPE drift needs suffix redecode | one model tuple |
+| 2602.12108 | StateLM / Pensieve Paradigm | C, M | model trained to use memory tools (pruning, indexing, notes) on its own context; BrowseComp-Plus up to 52% vs ~5% | no KV |
+| 2605.30842 | CoMem | C, M | decoupled memory model summarizes asynchronously (k-step-off); 1.4x latency on SWE-Bench-Verified | no KV |
+| 2607.08032 | Rate–distortion view of memory compaction (survey) | C, M, K (conceptual) | one retain-vs-discard objective across KV, prompts, architectural state, agent memory; notes repeated agent compaction is almost never measured and no benchmark holds one budget across layers | survey, no system |
+| 2610.07782 | Persistent memory in MAS inference | M, K | persistent trace tier costs +0.368 MiB peak KV with no detectable accuracy change | measurement |
+| 2607.27773 | ChronoMem | M | memory version control + semantic rollback | no KV (contrast with 2608.15939) |
+| 2601.21473 / 2605.06472 / 2608.25523 / 2611.01404 / 2609.06940 / 2606.05711 | ScaleSim, PBKV, TOPAS, robot fleets, Unified AI Gateway, latent-communication survey | K | KV only | — |
+| 2603.04428 | Persistent Q4 KV (edge) | K (+ "memory" framing) | KV persisted to disk per agent as "memory below the prompt" | KV only |
+
+From modules 1–3:
+- C–K: KVTether, Cache Engineering/AKV, Leyline, HEAR, Contexture, CacheScout (K with harness semantics), Self-GC (cache-aware commit), ReFold (prefix-cache-aware rendering), Context-Folding (KV rollback to branch point), ASTC (reusable KV from soft tokens), PACE (planner-declared retention), MemDecay (orchestrator-supplied regions), Don't Break the Cache, CACHELINT.
+- M–K: MemOS (activation memory = KV, cross-type migration), AgentKVShift (KV reuse for retrieved memory units), LiveMem (bounded KV window + intrinsic memory state, state-aware serving), MemT-1.0 (memory-native vs full KV), SMem (cache-by-construction with exact deletion), auditable deletion (Ramesh; K/V rows gated per exchange).
+- C–M: AgeMem (LTM + STM tools), MemGPT, ACM (offload to external memory), CAT (workspace with condensed long-term memory), DTOC/agent-controlled forgetting (archive + restore), Scroll (event log + eviction index).
+
+## What the evidence supports (for the cross-cutting section)
+
+1. Pairwise couplings exist and are growing fast in 2026, especially C–K (≥15 systems).
+2. Three-layer systems exist but are partial: Octopus (C, M, K; memory = in-episode recurrent working memory under RL), AgentInfer (C, M, K touched but no stated link between memory/context changes and KV state), MemOS (M–K with KV as activation memory, but its KV path is evaluated in HF Transformers with pre-cached memory, not inside a shared serving engine with prefix sharing and harness context edits), HeMeR (M–K for embodied agents).
+3. No located paper (as of 2026-11-28) gives one lifecycle and consistency model in which (a) harness context edits, (b) long-term/cross-session memory writes, consolidation and deletion, and (c) engine KV retention/eviction/reuse are governed together, with correctness guarantees across them. Direct evidence that the missing guarantee matters: rollback consistency fails (2608.15939); dead/zombie KV (KVTether); history-dependent cache states (Cache Engineering); memory forgetting is not honored end to end (Bemula 2610.18052) and deletion audits are imperfect (2607.27539); no benchmark holds one budget across layers (2607.08032).
+4. Scope of the absence claim: limited to the papers located by these searches (arXiv, OpenAlex, web; Semantic Scholar unavailable), and to open research literature; closed production systems are not covered.

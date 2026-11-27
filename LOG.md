@@ -52,3 +52,11 @@ Also surfaced: PACE arXiv:2611.10240 (plan-aware KV retention plus bounded posit
 - PDFs read in part: the four named systems plus Continuum 2511.02230.
 - Finding that reshapes the cross-cutting section: by late 2026 there is active harness↔engine co-design for context↔KV (KVTether, Cache Engineering/AKV, Leyline, HEAR, Contexture, CacheScout, plus Self-GC and ReFold on the context side). The integration claim must be scoped to what these leave out: long-term/cross-session memory as a participant, and one lifecycle/consistency model across all three layers.
 - Wiki: ingested 35 Module 3 papers (titles checked). Wiki total 89.
+
+## 2026-11-28 — Stage 2d: `/research-lit` cross-cutting (context × memory × KV coupling)
+
+- Sources that answered: arXiv API (12 queries), OpenAlex (3), WebSearch (2), local PDFs. Semantic Scholar: 429.
+- 24 candidates, all verified (PASS). 4 leaf shards on sonnet (layer-coupling reading needs judgment), coverage 24/24. Notes: `notes/x_cross.md`.
+- PDFs downloaded: "Aborted but Not Forgotten" 2608.15939, "Letting Models Manage Their Own Context" 2611.34147, HEAR 2610.06597, Leyline 2606.01065, Contexture 2611.26980.
+- Result: pairwise couplings are common (C–K most), and three-layer systems exist but are partial (Octopus: in-episode recurrent memory under RL; AgentInfer: no stated memory/context→KV link; MemOS: KV as activation memory outside a shared serving engine; HeMeR: memory→KV reconciliation for embodied agents). No located paper gives one lifecycle/consistency model spanning harness context edits, long-term memory writes/deletion and engine KV. The survey states the absence claim with this scope.
+- Wiki: ingested 16 cross-cutting papers. Wiki total 105.

@@ -30,7 +30,7 @@ The workspace already has related tracks whose summarized papers can seed the su
 - General LLM inference or static-generation KV-cache work with no Agent angle.
 - Generic context or caching techniques from before 2023.
 - Implementing or benchmarking the new framework.
-## Key Papers (89 total)
+## Key Papers (105 total)
 - [paper:abhyankar2024_infercept_efficient_intercept] InferCept: Efficient Intercept Support for Augmented Large Language Model Inference: InferCept keeps context state across tool/environment interceptions instead of discarding and recomputing it (recompute was 37-40% of forwarding time)
 - [paper:annapureddy2026_epistemics_agent_memory] The Epistemics of Agent Memory: Measuring, and Governing, the Consolidation Decision in Long-Horizon LLM Agents: Studies the consolidation decision (keep, compress, abstract, forget) in long-horizon agents with learned boundaries, ConsolidationBench and governed 
 - [paper:bamidele2026_amvl_lifecyclemanaged_agent] AMV-L: Lifecycle-Managed Agent Memory for Tail-Latency Control in Long-Running LLM Systems: AMV-L manages agent memory items with utility-scored lifecycle tiers and bounded tier-aware retrieval, cutting p99 latency 4.4x and raising throughput
