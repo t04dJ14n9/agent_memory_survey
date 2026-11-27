@@ -209,3 +209,4 @@ _Append-only timeline._
 - `2026-11-27T17:28:35Z` wiki-enrich: enriched paper:lin2025_towards_efficient_agents and paper:devoto2026_letting_models_manage from local-pdf-text; thesis of devoto2026 corrected (non-uniform gains; unchanged suffix)
 - `2026-11-27T17:35:11Z` ingest_paper: ingested paper:jiao2026_lamar_latent_multiagent (arxiv:)
 - `2026-11-27T17:36:18Z` wiki-enrich: enriched paper:yang2026_keep_kvcachecentric_memory from local-pdf-text (filled 10/10 sections)
+- `2026-11-27T17:40:42Z` wiki-enrich: enriched paper:zhou2026_are_ready_agentnative from local-pdf-text (filled 9/10 sections)
