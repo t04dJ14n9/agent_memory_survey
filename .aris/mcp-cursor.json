@@ -1,0 +1,1 @@
+{"mcpServers": {"cursor": {"command": "python3", "args": ["/data/home/toadjiang/ghq/github.com/t04dJ14n9/auto-research/aris_repo/mcp-servers/cursor-exec/server.py"], "env": {"CURSOR_EXEC_MODEL": "gemini-4-hydrogen-xhigh", "CURSOR_EXEC_STATE_DIR": "/data/home/toadjiang/.codex/state/cursor-exec"}}}}

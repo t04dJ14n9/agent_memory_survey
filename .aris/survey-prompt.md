@@ -1,0 +1,12 @@
+You are running the ARIS literature-survey project in this folder. Read `CLAUDE.md` and `RESEARCH_BRIEF.md` first; the brief's "Full task" section is the assignment and its Constraints are binding.
+
+Use the ARIS skills installed in this project (invoke them through the Skill tool, not by reading SKILL.md files by hand):
+
+1. `/research-wiki init`, then seed the wiki from the related papers in the sibling tracks named in `CLAUDE.md` that fall inside the brief's scope.
+2. `/research-lit` for each module (Agent context management; Agent memory management; Agent-specific KV-cache reuse) and for the cross-cutting question, with `— sources: web, semantic-scholar, openalex, arxiv` and arXiv download on for the papers you analyze in detail. Ingest what you keep into `research-wiki/` through the skills' own hooks, and run `/wiki-enrich` on the pages you rely on.
+3. Locate and verify each named system in the brief (Penelope, KVTether, AgentKVShift, Cache Engineering). For any you cannot find as a real 2023–2026 paper, say so plainly in the survey and do not describe it.
+4. Write the survey as `SURVEY.md` with the structure the brief requires (three modules × five dimensions, the cross-cutting analysis, the pain-point list, the gap table, the innovation entry points). Every technical claim cites a paper you actually located (arXiv id, DOI or venue link). Never invent a paper, number, quote or venue.
+5. Review: use the Cursor bridge (`mcp__cursor__cursor`, then `mcp__cursor__cursor-reply` on the same thread) with model `gemini-4-hydrogen-xhigh` and `cwd` set to this folder, wherever ARIS would call the Codex reviewer. Run the `/auto-review-loop` workflow on `SURVEY.md` with this reviewer: pass file paths, not pasted content; fix what the reviewer finds; stop when the reviewer's score stops improving or after 4 rounds. Before the first real review, make one short test call; if the bridge fails, record the error in `LOG.md` and stop instead of switching reviewers.
+6. Keep a dated `LOG.md` (newest last) of each stage, the review scores, and what changed. Commit in this repo after each stage. Do not push, do not touch other tracks' files, and do not read `/apdcephfs`.
+
+When you finish, end with a short report: where `SURVEY.md` is, the final review score and its main remaining objections, which named systems were verified or not found, and the paper count in `research-wiki/`.
