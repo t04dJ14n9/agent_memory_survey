@@ -19,10 +19,10 @@ Two borderline groups are handled explicitly. (i) **Dialogue-evaluated memory sy
 | Runs | Four ARIS `/research-lit` runs: Module 1 (context), Module 2 (memory), Module 3 (KV cache), cross-cutting coupling. |
 | Sources that answered | arXiv API (≈100 queries in total), OpenAlex (14 queries), web search (8 queries), local PDFs. **Semantic Scholar returned HTTP 429 on every attempt, so it contributed nothing**. Venue-only papers that are not on arXiv and that OpenAlex did not surface may be missing. |
 | Candidate sets | 45 (context) + 53 (memory, incl. 7 seeded from sibling tracks) + 50 (KV cache) + 24 (cross-cutting) + 4 recovered venue papers + 17 papers suggested by the Round-1 reviewer and verified on arXiv (≈190 in total). Every candidate passed `verify_papers.py` (arXiv identity check), and titles were re-checked at wiki ingest. |
-| Extraction | Abstract-level extraction by read-only fan-out workers, 100% coverage. Full text (PDF) read in part for the 24 papers marked **F** in §9. |
+| Extraction | Abstract-level extraction by read-only fan-out workers, 100% coverage. Full text (PDF) read in part, by the author or by the wiki-enrichment workers, for the 24 papers marked **F** in §9. |
 | Numbers | Every number in this survey is taken from the cited paper's abstract or PDF text. "Up to", averages and baselines are kept as the paper states them. Where a paper's abstract and body disagree, both are reported. |
 | Venues | Stated only when an arXiv comment or journal-ref, a proceedings DOI, the venue's own page or proceedings PDF URL (including such URLs reported by OpenAlex), or the paper's camera-ready PDF gives it. Otherwise "arXiv preprint". |
-| Knowledge base | `research-wiki/` (182 paper pages: one for each of the 181 cited papers (179 arXiv + 2 DOI-only) and one for the out-of-scope namesake arXiv:2607.25915 used only for disambiguation; the 25 core pages are enriched from full text; gaps G1–G12 are mirrored in `research-wiki/gap_map.md`). Notes per module: `notes/m1_context.md`, `notes/m2_memory.md`, `notes/m3_kv.md`, `notes/x_cross.md`. |
+| Knowledge base | `research-wiki/` (182 paper pages: one for each of the 181 cited papers (179 arXiv + 2 DOI-only) and one for the out-of-scope namesake arXiv:2607.25915 used only for disambiguation; 26 core pages have filled analysis sections, 22 of them from full text and 4 from the abstract only (Octopus and HeMeR, whose PDFs the author read for specific checks, hence F in §9; Bemula and SMem, which stay A); gaps G1–G12 are mirrored in `research-wiki/gap_map.md`). Notes per module: `notes/m1_context.md`, `notes/m2_memory.md`, `notes/m3_kv.md`, `notes/x_cross.md`. |
 
 **Scope of absence claims.** When this survey says "no located work does X", it means none of the ≈190 verified candidates (and nothing else the searches returned) does X as of 2026-11-28. Closed production systems are not covered.
 
@@ -296,7 +296,7 @@ Write **C** for the context layer (what the harness puts in the prompt), **M** f
 
 ### 4.2 What existing work couples — full-text check of the closest candidates
 
-Pairwise coupling is common and growing fast in 2026. **C–K**: KVTether, Cache Engineering/AKV, Leyline, HEAR, Contexture, CacheScout, MORTIS, Evolving Infra, TokenPilot, SmoothAgent, ReFold, Self-GC, Context-Folding's KV rollback, Context Language Models' Suffix Cache Reuse (2609.37725), model-driven compaction with suffix KV reuse (2611.34147), PACE, MemDecay. **M–K**: MemOS, AgentKVShift, HeMeR, LiveMem, MemT-1.0, SMem, BIO-MEMART, MSA, auditable deletion. **C–M**: AgeMem, MemGPT, CAT, ACM, Scroll, StateLM, CoMem.
+Pairwise coupling is common and growing fast in 2026. **C–K**: KVTether, Cache Engineering/AKV, Leyline, HEAR, Contexture, CacheScout, MORTIS, Evolving Infra, TokenPilot, SmoothAgent, ReFold, Self-GC, Context-Folding's KV rollback, Context Language Models' Suffix Cache Reuse (2609.37725), model-driven compaction with suffix KV reuse (2611.34147), PACE, MemDecay. **M–K**: MemOS, AgentKVShift, KEEP, HeMeR, LiveMem, MemT-1.0, SMem `[contrast]`, BIO-MEMART, MSA, auditable deletion. **C–M**: AgeMem, MemGPT, CAT, ACM, Scroll, StateLM, CoMem.
 
 The candidates closest to a three-layer design were checked in full text for three properties:
 
@@ -340,7 +340,7 @@ The claim is split into two narrower, separately falsifiable statements. Both ar
 | P2 | Context managers are blind to cache state; cache managers are blind to context semantics | C↔K | 2611.26980; 2609.39819; 2610.06597 |
 | P3 | Dead content stays resident (zombie KV) and live content waiting on tools is evicted | K | 2609.39819 (36.3%; 71–95% wrong-direction) |
 | P4 | Tool calls break cache continuity: pauses, changing tool definitions, schema splicing | C, K | 2511.02230; 2402.01869; 2601.06007; 2608.20397 |
-| P5 | Memory retrieval is re-encoded on every use; KV-form memory exists only outside engines | M→K | 2607.21604; 2507.03724 |
+| P5 | Memory retrieval is re-encoded on every use; engine-resident KV-form memory exists only for single embodied agents, without deletion or multi-tenant governance | M→K | 2607.21604; 2507.03724; 2602.23592; 2611.16487 |
 | P6 | Memory updates and deletions do not propagate to cached state; forgetting fails end to end | M→K, K→M | 2610.18052 (≤1.5%); 2607.27539; 2611.16487 (limitation) |
 | P7 | Retained KV violates logical rollback and acts as ungoverned memory | K→C, K→M | 2608.15939 (25/63) |
 | P8 | Recency/attention-based retention fails at long horizons; resident ≠ retrievable | C, M, K | 2611.10240; 2606.22953; 2609.39819 |
@@ -363,7 +363,7 @@ The claim is split into two narrower, separately falsifiable statements. Both ar
 | **G6** | Semantic, plan-aware retention signals in place of recency | P8, D4 | PACE planner hints; KVFlow/CacheScout/PBKV workflow prediction; MemDecay regions | A shared "future-use" signal produced by the agent and consumed by context, memory and KV policies alike |
 | **G7** | Cache-aware context and memory policies (cost-model in the loop) | P1, P2, K→C | ReFold; TokenPilot; Contexture; Don't Break the Cache | Context and memory policies that optimize measured TTFT/JCT and hit ratio, not token counts |
 | **G8** | Scheduling memory maintenance in tool-idle windows | P4, §2.5.5 | MORI/Continuum (idle windows for KV); LightMem (offline sleep-time consolidation) | Consolidation, KV re-encoding of updated memory, and prefetch placed into tool waits by the engine |
-| **G9** | Semantic (non-identical) KV reuse and cross-task migration for agents | §3.2 K6, P5 | KVCOMM/KVCMAS/LatentRemedy (identical content, different prefix); Cache-to-Cache (cross-model KV fusion); Plan Caching (response-level) | Reuse of KV across semantically equivalent but token-different states; cross-task KV migration with quality bounds |
+| **G9** | Semantic (non-identical) KV reuse and cross-task migration for agents | §3.2 K5–K6, P5 | KVCOMM/KVCMAS/LatentRemedy (identical content, different prefix); Cache-to-Cache (cross-model KV fusion); Plan Caching (response-level) | Reuse of KV across semantically equivalent but token-different states; cross-task KV migration with quality bounds |
 | **G10** | Stability under agent load | P10 | KV budgeter (2611.13412); session cap (2611.08902); TOPAS | Admission and budgeting that account for memory and context policies, not just KV demand |
 | **G11** | Memory-native models with servable, deletable state | §2.5.6, P6 | LiveMem; MemT-1.0; HiState checkpoints; Octopus rewind of recurrent checkpoints (episode-scoped) | Prefix reuse, rollback and deletion for intrinsic memory states in a serving engine |
 | **G12** | Cross-layer benchmark | P12, D6 | LOCA-bench (context); MemoryAgentBench/LongMemEval-V2 (memory); TraceLab/AgentSysBench (serving) | One benchmark with fixed budgets across C, M and K that scores task success, latency/cost **and** consistency (rollback/forget audits) |
