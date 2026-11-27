@@ -19,34 +19,43 @@ added: 2026-11-27T16:45:18Z
 AgentKVShift reuses KV of retrieved agentic-memory units with a probe-estimated memory-level residual correction applied to all reused tokens, reaching near full-recompute quality at 10-30% refresh.
 
 ## Problem / Gap
-_TODO._
+Every retrieval in an agentic memory system (notes, summaries, keywords, tags) triggers full re-encoding of memory units into KV states, which dominates prefill latency. Prefix caching does not apply to varying retrieval order, and selective-recompute methods (CacheBlend, ProphetKV) designed for RAG passages degrade substantially on structured agentic memories.
 
 ## Method
-_TODO._
+AgentKVShift is a training-free, per-memory-unit correction. It recomputes fresh KV for a small probe set of tokens (top-b by layer-1 divergence, b = ceil(r*n)), estimates a shared memory-level offset of the K and V reuse residual at every layer, and applies it as a single weighted vector addition to all non-probe reused tokens. This rests on a spectral finding that the residual decomposes into a shared chunk-level offset plus small token-wise fluctuations, so the refresh budget also corrects the tokens it does not recompute.
 
 ## Key Results
-_TODO._
+- LoCoMo, r=0.1, AMem with Qwen2.5-3B-Instruct: F1 0.319 vs Full Recompute 0.339 (5.9% relative drop), while CacheBlend and ProphetKV drop by 47.5% and 63.1%; relative drop stays within 1.5-6% across configurations.
+- AMA-Bench-Recall, Qwen3-32B with AMem, r=0.3: weighted-average F1 0.284 vs Full Recompute 0.296; within 3% LLM-judge accuracy of full recompute.
+- Prefill speedups of 2-3.5x over no-KV-reuse on a single A100 GPU; under 2- and 4-bit KV quantization retains over 2x the F1 of prior reuse methods.
 
 ## Assumptions
-_TODO._
+- Memory units are retrieved as fixed chunks (note-based AMem, graph-based LiCoMemory) and a cached KV exists per chunk; four open models, Qwen2.5-3B, Qwen3-4B, Mistral-7B, Qwen3-32B.
+- Theoretical bound assumes sub-Gaussian token-wise fluctuations and that memory-level bias dominates probe estimation error.
+- Single GPU (A100; H200 for Qwen3-32B AMA-Bench and throughput profiling).
 
 ## Limitations / Failure Modes
-_TODO._
+- Sub-Gaussian assumption fits keys more cleanly than values, especially in shallow layers (paper admits asymmetric K/V or layer-dependent probe budgets are left to future work).
+- All KV-reuse methods, including AgentKVShift, leave a wider gap on cross-chunk reasoning (Causal Inference, State Updating) because correction is memory-local; state-aware reuse is future work.
+- Evaluated only on QA benchmarks (LoCoMo, AMA-Bench) with single-GPU serving; no multi-turn agent trajectories, memory updates or cache eviction (not evaluated).
 
 ## Reusable Ingredients
-_TODO._
+- Probe-based residual estimation: recompute a small probe set and mean-shift the remaining cached K/V of a chunk.
+- Per-memory spectral (SVD of residual, mean-centered) diagnostic to decide whether a reuse method leaves a shared offset uncorrected.
+- Composes with KV quantization (KIVI, OTT) since the probe estimate absorbs average quantization error.
 
 ## Open Questions
-_TODO._
+- Can the memory-level offset be maintained across memory updates (re-summarization, tag changes) instead of being re-estimated per retrieval?
+- How would state-aware correction conditioned on the agent's reasoning state close the cross-chunk reasoning gap?
 
 ## Claims
-_TODO._
+_No claims tracked yet — populate via /proof-checker._
 
 ## Connections
 _Edges are recorded in `graph/edges.jsonl`; summarize here for human readers._
 
 ## Relevance to This Project
-_TODO._
+Direct bridge between agent memory (retrieved structured memory units) and KV-cache reuse, a non-prefix reuse path. Shows memory representation choices change the achievable cache reuse, which a joint context/memory/cache framework should exploit.
 
 ## Abstract (original)
 

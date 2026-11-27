@@ -19,34 +19,43 @@ added: 2026-11-27T16:37:03Z
 AgeMem puts long- and short-term memory into the agent policy as tools (ADD/UPDATE/DELETE on LTM; RETRIEVE/SUMMARY/FILTER on context) and trains them with three-stage step-wise GRPO.
 
 ## Problem / Gap
-_TODO._
+Existing agents treat long-term memory (LTM) and short-term memory (STM) as separate modules, with static or heuristic STM and trigger- or manager-based LTM, so the two are optimized independently and combined ad hoc. Unified management faces heterogeneous LTM/STM functions, mismatched RL training paradigms, and reliance on an auxiliary expert LLM.
 
 ## Method
-_TODO._
+AgeMem exposes six memory tools in the agent's action space: ADD/UPDATE/DELETE on LTM and RETRIEVE/SUMMARY/FILTER on the context (STM). Training is a three-stage progressive RL (LTM construction, STM control under distractors, then integrated task use), with the context reset between stages 1 and 2. A step-wise GRPO propagates the final reward back to earlier memory decisions, with penalties for redundant storage, excessive tool usage and uncontrolled context expansion.
 
 ## Key Results
-_TODO._
+- Five benchmarks (ALFWorld, SciWorld, PDDL, BabyAI, HotpotQA): average 41.96% on Qwen2.5-7B-Instruct and 54.31% on Qwen3-4B-Instruct, the highest among LangMem, A-Mem, Mem0, Mem0g; gains of 4.82 and 8.57 percentage points over the best baselines (Mem0 and A-Mem), and 8.53 and 8.72 points from RL over AgeMem-noRL.
+- Memory Quality on HotpotQA: 0.533 (Qwen2.5-7B-Instruct) and 0.605 (Qwen3-4B-Instruct), the highest among compared methods.
+- Prompt tokens on HotpotQA vs STM replaced by RAG (AgeMem-RAG): 2,117 vs 2,186 (-3.1%) on Qwen2.5-7B-Instruct and 2,191 vs 2,310 (-5.1%) on Qwen3-4B-Instruct.
 
 ## Assumptions
-_TODO._
+- Memory Quality is scored by an LLM-based evaluator against HotpotQA ground-truth facts; RL fine-tuning only on the HotpotQA training set, then evaluated directly on all five datasets (zero-shot transfer).
+- Small open backbones (Qwen2.5-7B-Instruct, Qwen3-4B-Instruct); agents built on Agentscope and fine-tuned with the Trinity framework.
+- A fixed set of six memory tools; STM tools act on message text in the context.
 
 ## Limitations / Failure Modes
-_TODO._
+- Paper admits a fixed tool set, controlled benchmarks rather than persistent long-term dialogue or real-user interaction, and training trajectories sourced only from HotpotQA.
+- No KV-cache, prefix-reuse or serving-engine measurement; efficiency is reported only as prompt token count (not evaluated).
+- Only 3.1% to 5.1% prompt-token reduction vs RAG-based STM, a modest context saving.
 
 ## Reusable Ingredients
-_TODO._
+- Unified tool interface that puts LTM writes and context edits (SUMMARY, FILTER, RETRIEVE) in one policy action space.
+- Three-stage curriculum with context reset between stages, to force retrieval from LTM during training.
+- Step-wise GRPO credit assignment over discontinuous memory-operation trajectories, with reward penalties on redundant storage and context expansion.
 
 ## Open Questions
-_TODO._
+- Can the learned FILTER/SUMMARY decisions account for KV-prefix residency and re-prefill cost, rather than only token count?
+- Does the learned policy hold up in persistent multi-session dialogue where the paper says evaluation is still needed?
 
 ## Claims
-_TODO._
+_No claims tracked yet — populate via /proof-checker._
 
 ## Connections
 _Edges are recorded in `graph/edges.jsonl`; summarize here for human readers._
 
 ## Relevance to This Project
-_TODO._
+A learned, single-policy controller for both memory writes and context edits, the closest example of joint context-memory governance in Module 2. It is cache-blind, so it marks where cache-aware cost signals would plug into a joint framework.
 
 ## Abstract (original)
 

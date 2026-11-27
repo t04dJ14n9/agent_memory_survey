@@ -19,34 +19,43 @@ added: 2026-11-27T16:26:17Z
 ACON optimizes natural-language compression guidelines from failure analysis for both history and observation compression, cutting peak tokens 26-54% on AppWorld, OfficeBench and multi-objective QA, and distils the compressor.
 
 ## Problem / Gap
-_TODO._
+Unbounded context growth in long-horizon agents raises inference memory cost (KV cache) and distracts the model with irrelevant detail. Existing compression is brittle heuristics, or RL that updates model weights and so cannot be applied to proprietary API-based LLMs.
 
 ## Method
-_TODO._
+An LLM compressor rewrites the interaction history (when it exceeds threshold Thist) and the latest observation (when it exceeds Tobs), guided by a natural-language compression guideline P. The guideline is optimized by contrastive feedback: tasks the agent solves without compression but fails with it are analysed by an optimizer LLM (o3 by default), and the aggregated feedback updates P (utility-maximization step UT). A second pass over successful compressed runs asks which information was actually used, to shorten the context (compression-maximization step CO, giving UTCO). The optimized compressor is then distilled into a smaller model with a cross-entropy objective (LoRA) on cases where the teacher succeeded.
 
 ## Key Results
-_TODO._
+- AppWorld history compression, gpt-4.1 agent and compressor (Table 1, average over 168 tasks): ACON UTCO reaches 56.5 accuracy with 7.33 (x10^3) peak tokens, versus 56.0 accuracy and 9.93 peak tokens with no compression, and 43.5 accuracy and 6.93 peak tokens for naive Prompting (FIFO 45.8, Retrieval 27.4, LLMLingua 39.3).
+- 8-objective QA: ACON surpasses the no-compression baseline in EM/F1 while reducing peak tokens by 54.5% and dependency by 61.5%; OfficeBench: peak context lowered by nearly 30% with accuracy above 74%.
+- Distilled compressors (Qwen3-14B, Qwen3-8B, Phi-4) retain over 95% of the gpt-4.1 teacher's performance; Qwen3-14B as agent improves from 25.6% to 33.9% on AppWorld and from 0.158 to 0.23 EM on 8-objective QA.
 
 ## Assumptions
-_TODO._
+- ReAct-style agent on three multi-step benchmarks (AppWorld, OfficeBench, 8-objective QA), each requiring 10+ interaction steps; agent weights and agent prompt are fixed.
+- Optimization needs a training set with and without compression runs, and success/failure signals per task; main experiments use gpt-4.1 as agent and compressor and o3 as optimizer; distillation uses 100 examples per domain.
+- Cost is measured as steps, peak tokens and dependency; no wall-clock latency or serving-engine cache measurement is reported.
 
 ## Limitations / Failure Modes
-_TODO._
+- Admitted: evaluation is mainly on GPT models and controlled benchmarks; guideline optimization has no formal convergence guarantee; a gap remains between distilled models and the teacher.
+- Admitted: compression itself adds computational overhead and latency, and history compression typically invalidates the existing KV-cache, forcing re-computation of the compressed sequence; KV-cache strategies for agentic workflows are left as future work.
+- The CO step may slightly hurt accuracy depending on the environment (e.g. OfficeBench ACON UTCO 72.63 vs UT 74.74 accuracy for history compression).
 
 ## Reusable Ingredients
-_TODO._
+- Threshold-triggered compression of history (Thist) and observations (Tobs); ablation finds moderate values (4096 for history, 1024 for observation) give the best trade-off.
+- Contrastive failure analysis (success without compression vs failure with compression) as a natural-language gradient for refining a compression prompt, with no weight updates.
+- Teacher-to-small-model distillation of the compressor so the expensive LLM is reserved for the agent.
 
 ## Open Questions
-_TODO._
+- Can history compression be made KV-cache-aware so that a rewrite does not invalidate the cached prefix (the paper leaves KV-cache eviction/compression for agentic workflows to future work)?
+- Do optimized guidelines transfer to non-GPT agents and to in-the-wild, multi-agent deployments (not evaluated)?
 
 ## Claims
-_TODO._
+_No claims tracked yet — populate via /proof-checker._
 
 ## Connections
 _Edges are recorded in `graph/edges.jsonl`; summarize here for human readers._
 
 ## Relevance to This Project
-_TODO._
+Representative context-management baseline that treats compression as a prompt-optimization problem independent of the agent model. Its own limitations section names KV-cache invalidation by history compression, which is exactly the coupling a joint context/memory/cache framework would govern.
 
 ## Abstract (original)
 

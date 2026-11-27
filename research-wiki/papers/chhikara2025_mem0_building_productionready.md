@@ -19,34 +19,43 @@ added: 2026-11-27T16:36:15Z
 Mem0 extracts candidate facts and applies LLM-chosen ADD/UPDATE/DELETE/NOOP against similar stored memories (graph variant Mem0g); on LOCOMO it reports 91% lower p95 latency and >90% token savings vs full context.
 
 ## Problem / Gap
-_TODO._
+Fixed context windows prevent coherent multi-session conversation: histories outgrow even large windows, real conversations lack thematic continuity so key facts get buried in irrelevant tokens, and attention degrades over distant tokens. Full-context processing is accurate but costly in tokens and latency, and existing memory systems are weaker or slower.
 
 ## Method
-_TODO._
+Mem0 has two phases. Extraction: an LLM reads the new message pair plus an asynchronously refreshed conversation summary and the last m=10 messages, and emits candidate facts. Update: for each fact the top s=10 similar memories are retrieved by embedding, and the LLM picks ADD, UPDATE, DELETE or NOOP through a tool call. Mem0g stores memories as a directed labeled graph (entity nodes, relation triplets in Neo4j), with an LLM conflict resolver that marks obsolete relationships invalid instead of deleting them, and entity-centric plus semantic-triplet retrieval.
 
 ## Key Results
-_TODO._
+- LOCOMO overall J (Table 2, GPT-4o-mini): Mem0 66.88 and Mem0g 68.44 vs OpenAI memory 52.90, A-Mem 48.38, Zep 65.99, LangMem 58.10; the strongest RAG variant peaks around 61%.
+- Versus the full-context baseline (26031 tokens, J 72.90, total p95 latency 17.117 s): Mem0 uses 1764 tokens at p95 1.440 s and Mem0g 3616 tokens at p95 2.590 s, so full context keeps a slight accuracy edge.
+- Per category, Zep leads open-domain (J 76.60 vs Mem0g 75.71, Mem0 72.93), and Mem0g does not beat Mem0 on multi-hop; Mem0g gets the best temporal J (58.13 vs 55.51).
 
 ## Assumptions
-_TODO._
+- Conversational workload: LOCOMO, 10 long multi-session conversations (about 600 dialogues and 26000 tokens each) with about 200 questions each; the adversarial category is excluded for lack of ground truth.
+- GPT-4o-mini for all LLM operations (extraction, update, answering), a dense-embedding vector database, Neo4j for Mem0g; accuracy judged by an LLM (J) averaged over 10 runs.
+- Mem0 processes messages incrementally in pairs; latency is measured as search and total response time, not GPU-level serving metrics.
 
 ## Limitations / Failure Modes
-_TODO._
+- Admitted trade-offs: full context still scores highest J (about 73%); Mem0g adds latency (search 0.476 s vs Mem0 0.148 s p50) and its graph gives no gain on multi-hop or single-hop questions; future work targets graph latency, hierarchical memory, better consolidation, and domains beyond conversation (procedural reasoning, multimodal).
+- Evaluated only on conversational LOCOMO with one model; agent tool-use or environment trajectories are not evaluated (not evaluated).
+- Memory insertion and retrieval are decided by LLM calls on every message pair, and no interaction with KV-cache reuse is analysed (not evaluated).
 
 ## Reusable Ingredients
-_TODO._
+- LLM-driven ADD/UPDATE/DELETE/NOOP update step over top-s similar memories, replacing a separate classifier.
+- Extraction prompt that combines an asynchronously maintained conversation summary with a recency window of recent messages.
+- Graph variant that invalidates (rather than deletes) conflicting relationships to support temporal reasoning.
 
 ## Open Questions
-_TODO._
+- Can retrieved memories be injected so that the prompt prefix stays stable and cacheable, instead of changing per query?
+- Do the extraction and update steps hold up on agent-trajectory workloads (tool calls, procedural knowledge) rather than dialogue facts?
 
 ## Claims
-_TODO._
+_No claims tracked yet — populate via /proof-checker._
 
 ## Connections
 _Edges are recorded in `graph/edges.jsonl`; summarize here for human readers._
 
 ## Relevance to This Project
-_TODO._
+A widely used production memory baseline in the memory-management module, defining the extract-then-update lifecycle and the token/latency accounting against full context. Memory here is decoupled from the serving engine, so how retrieved memory shapes prompt prefixes and KV-cache reuse is an open entry point for a joint framework.
 
 ## Abstract (original)
 
