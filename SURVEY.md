@@ -271,3 +271,122 @@ Engines evict finished requests' KV when other requests wait, which breaks reuse
 4. **Low cache reuse in long-horizon tasks.** Realized hit ratios are 28.1–39.8% against an 82.8% maximum (KVTether). TraceLab reports "high but imperfect prefix cache hit rates" over ≈4,300 coding-agent sessions (2606.30560). Closed-loop agent sessions can lock into an all-miss regime after a burst (2611.08902). Long-horizon agents also fail with the needed tokens resident in cache, because their rotary distance to the query grows: PACE passes 97% of tests at 100K tokens versus 42% for H2O and 3% for SnapKV under the same 2,048-token budget (2611.10240).
 5. **Invalid recomputation caused by context iteration.** Any summarization, trim or edit invalidates the suffix KV: trim costs 1.85x full context (AKV), and context transformations force blocking re-prefill (SmoothAgent). Tail-first eviction discards the most expensive tokens (Penelope: 2.93x next-request speedup at 128K when evicting from the head instead).
 6. **Cache management is decoupled from agent memory.** No engine exposes an API through which a memory write, consolidation or deletion updates or invalidates the corresponding KV. AgentKVShift reuses memory KV per retrieval but does not manage residency or staleness. MemOS migrates memory into KV outside a serving engine. KV retained across a logical abort breaks rollback consistency (§4.3). Even KV used *as* memory (BIO-MEMART, persistent Q4 KV) has no lifecycle beyond store-and-reload.
+
+---
+
+## 4. Cross-cutting analysis: how context, memory and KV cache couple
+
+### 4.1 A coupling model
+
+Write **C** for the context layer (what the harness puts in the prompt), **M** for the memory layer (long-term and cross-session stores, consolidation, forgetting, parametric or latent memory) and **K** for the engine's KV cache. Five coupling channels recur in the literature:
+
+| Channel | Mechanism | Evidence |
+|---|---|---|
+| **C → K** (edits invalidate cache) | Any change to the prompt prefix discards the KV after the edit point | Trim costs 1.85x full context (AKV 2610.28577); summarizer calls get little cache reuse (2508.21433); transformations force re-prefill (SmoothAgent 2607.00151); pruning causes prefix mismatch (TokenPilot 2606.17016); changing tool definitions invalidates the prefix (2601.06007) |
+| **K → C** (cache economics should shape context policy) | The cost of a context policy depends on cache state, which context managers do not see | Fewer tokens can mean 20–80% longer runs (2609.32961); Contexture: "existing context-reduction methods lack global cache-state visibility, while runtime KV managers lack tool-execution information" (2611.26980); model-driven edits get cheaper with KV reuse of the unchanged part (2611.34147) |
+| **M → C** (retrieval and updates enter the prompt) | Retrieved memory is injected as text; memory tools edit the context | AgeMem RETRIEVE/SUMMARY/FILTER (2601.01885); MemGPT paging (2310.08560); StateLM memory tools (2602.12108) |
+| **M → K** (memory reaches the engine only by re-encoding) | Every retrieval is prefilled again; updates make cached encodings stale | AgentKVShift (2607.21604); MemOS KV injection (2507.03724); HeMeR reconciliation (2611.16487); a memory tier's KV cost with no detectable accuracy benefit (2610.07782) |
+| **K → M** (the cache acts as an ungoverned implicit memory) | Retained KV keeps influencing behaviour after the application believes content is gone | Rollback consistency fails (2608.15939); retained KV "may also preserve information from dropped history" (AKV 2610.28577); forgetting not honored end to end (Bemula 2610.18052) |
+
+### 4.2 What existing work couples — full-text check of the closest candidates
+
+Pairwise coupling is common and growing fast in 2026. **C–K**: KVTether, Cache Engineering/AKV, Leyline, HEAR, Contexture, CacheScout, MORTIS, Evolving Infra, TokenPilot, SmoothAgent, ReFold, Self-GC, Context-Folding's KV rollback, PACE, MemDecay. **M–K**: MemOS, AgentKVShift, HeMeR, LiveMem, MemT-1.0, SMem, BIO-MEMART, MSA, auditable deletion. **C–M**: AgeMem, MemGPT, CAT, ACM, Scroll, StateLM, CoMem.
+
+The candidates closest to a three-layer design were checked in full text for three properties:
+
+| System | Memory persists across sessions? | Memory write/delete changes KV? | Harness context edit changes KV? |
+|---|---|---|---|
+| **Octopus** (arXiv:2611.06956) — co-designed serving runtime, GPU memory manager and RL framework | **No.** Its limitations section states "mounted KV pages are reclaimed at episode end"; cross-episode memory banks are future work | n/a (memory = in-episode recurrent state and KV cursors) | **Yes**, described and evaluated: fork/rewind/read_thread over a KV DAG replace flat context edits (89.6% KV hit rate) |
+| **HeMeR** (arXiv:2611.16487) | Within a task's decision sequence; chunks carry persistent IDs | **Yes**, described and evaluated: KV ranges reconciled on memory insert/evict/reorder (per-step time 2.94 s → 1.87 s vs MemRL) | Not addressed; concurrent multi-agent memory/KV consistency is left open by the authors |
+| **AgentInfer** (arXiv:2512.18337) | Cross-session memory is used for speculative-decoding drafts | Not described | Context compression and KV-aware scheduling are separate components; no described link from compression to KV state |
+| **MemOS** (arXiv:2507.03724) | Yes | **Described** (promotion of hot plaintext to KV, demotion of under-used KV); **evaluated** only as KV injection in HF Transformers with memory pre-cached | Not addressed |
+| **HEAR** (2610.06597), **KVTether** (2609.39819), **AKV** (2610.28577), **Leyline** (2606.01065), **Contexture** (2611.26980) | Not addressed | Not addressed | **Yes** (each one's core contribution) |
+
+### 4.3 Shared deficiencies across the three layers
+
+- **D1 — No shared object identity.** Context items are messages and tool spans, memory items are notes, facts or chunks, and KV blocks are token pages. The mappings exist only across single boundaries: message → KV state (KVTether), memory chunk ID → KV range (HeMeR), typed prompt component → reuse lifetime (MORTIS). No located design carries one identity from a context object through its memory record to its KV pages.
+- **D2 — No shared lifecycle.** Each layer has its own states: MemOS's Generated/Activated/Merged/Archived; KVTether's Active/Suspended/Discarded; Self-GC's recoverable sidecars and safe commit boundaries (2607.00692); CWL's typed episodes (2606.11213); AMV-L's utility tiers (2603.04443). Transitions in one layer do not propagate. For example, a compaction that makes history dead in the harness leaves zombie KV in the engine (up to 36.3% of capacity, KVTether).
+- **D3 — No cross-layer consistency guarantee.** A transcript-level rollback does not compose with retained KV: retained KV alone flips a protected effect in 25 of 63 audited cells, with attacker tokens absent from the served request in all 63; rebuilding the cache, or transaction-local cache restoration, closes every cell (arXiv:2608.15939). Identical token sequences can have different KV states under different cache-operation histories (AKV). Forget requests fail end to end in memory systems (≤1.5%, Bemula), and deletion from addressable memory remains detectable (2607.27539). Consistency is defined, if at all, within one layer.
+- **D4 — Weak "keep" signals everywhere.** Recency and attention magnitude are the dominant retention signals at every layer (the rate–distortion framing of arXiv:2607.08032, `[non-original]`, makes this argument). The primary evidence: LRU evicts in the wrong direction 71–95% of the time (KVTether); keeping >99% of needed tokens resident still fails late steps because of positional distance (PACE: 93% → 64% as the definition–use gap grows from 2K to 90K tokens); naive eviction of a plan exchange cuts success from 56.7% to 22.0% (2606.22953). Signals that work are semantic: planner-declared future reads (PACE), harness lifecycle (KVTether), workflow position (KVFlow, CacheScout), tool supersession (Contexture).
+- **D5 — Position encoding couples every reuse decision.** Re-using or editing KV at a new position needs RoPE handling at every layer: AKV's repos, Leyline's closed-form rotation correction, PACE's bounded positions, HeMeR's RoPE remapping, and Nexus's seam drift (2608.20397). The `[contrast]` EPIC finds an attention-sink effect at every reused document boundary (2410.15332). Memory and context designs that ignore positions push this cost into the engine.
+- **D6 — Evaluation silos.** No benchmark holds one budget across KV, prompt and agent memory (stated by 2607.08032). Memory ablations on single-question benchmarks cannot detect benefit (2610.07782). Context compression is still reported mainly in tokens, which mispredicts latency and cost (2609.32961). KV-serving papers rarely report task success under memory or context policies (exceptions: AKV, Contexture, Leyline).
+
+### 4.4 The integration claim, stated with its scope
+
+**Claim.** Among the ≈170 verified 2023–2026 papers located by this survey (searches of 2026-11-28; Semantic Scholar unavailable), **none provides an end-to-end paradigm in which (a) harness context edits, (b) long-term and cross-session memory writes, consolidation and deletion, and (c) inference-engine KV retention, eviction and reuse are governed by one object model and one lifecycle, with consistency guarantees across the three layers, evaluated inside a shared serving engine on agent workloads.**
+
+**What this claim does *not* say.** Integration work exists and is accelerating. Pairwise C–K co-design is now a recognisable research line (§4.2). There are partial three-layer systems: Octopus integrates context and KV with in-episode memory under RL; MemOS integrates memory with KV by design but evaluates the KV path outside a serving engine; HeMeR integrates memory updates with KV for embodied agents; AgentInfer bundles components without stating a cross-layer link. The gap is therefore not "nobody connects the layers". It is that **the connections are pairwise, use incompatible object models and lifecycles, and give no cross-layer correctness guarantees**. D1–D6 and the failures they cause (zombie KV, wrong-direction eviction, rollback inconsistency, unhonored forgetting, re-encoding cost) are documented above.
+
+---
+
+## 5. Consolidated pain points
+
+| # | Pain point | Layer(s) | Strongest evidence (arXiv) |
+|---|---|---|---|
+| P1 | Context edits throw away reusable KV, so context saving ≠ cost saving | C→K | 2610.28577 (trim 1.85x cost); 2609.32961 (1/3 tokens, 20–80% longer); 2508.21433 |
+| P2 | Context managers are blind to cache state; cache managers are blind to context semantics | C↔K | 2611.26980; 2609.39819; 2610.06597 |
+| P3 | Dead content stays resident (zombie KV) and live content waiting on tools is evicted | K | 2609.39819 (36.3%; 71–95% wrong-direction) |
+| P4 | Tool calls break cache continuity: pauses, changing tool definitions, schema splicing | C, K | 2511.02230; 2402.01869; 2601.06007; 2608.20397 |
+| P5 | Memory retrieval is re-encoded on every use; KV-form memory exists only outside engines | M→K | 2607.21604; 2507.03724 |
+| P6 | Memory updates and deletions do not propagate to cached state; forgetting fails end to end | M→K, K→M | 2610.18052 (≤1.5%); 2607.27539; 2611.16487 (limitation) |
+| P7 | Retained KV violates logical rollback and acts as ungoverned memory | K→C, K→M | 2608.15939 (25/63) |
+| P8 | Recency/attention-based retention fails at long horizons; resident ≠ retrievable | C, M, K | 2611.10240; 2606.22953; 2609.39819 |
+| P9 | Irreversible compression and fragmentation of long trajectories | C | 2510.24699; 2505.06120 `[contrast]`; 2606.22953 |
+| P10 | Prefix-cache reuse is unstable under agent load (metastable collapse) and low on long-horizon traces | K | 2611.13412; 2611.08902; 2606.30560; 2609.39819 (28.1–39.8% vs 82.8%) |
+| P11 | Tool-returned content dominates context volume and can mislead; contamination is unmeasured beyond volume | C | 2611.26980 (64% superseded); 2610.26836; 2610.20633 (thin) |
+| P12 | Benchmarks measure one layer at a time and miss memory benefit, latency and correctness | all | 2607.08032 `[non-original]`; 2610.07782; 2609.32961 |
+
+---
+
+## 6. Summary table of technical gaps
+
+| ID | Gap | Evidence it matters | Closest existing work | What is missing |
+|---|---|---|---|---|
+| **G1** | Unified object model across context, memory and KV | P2, P3, D1 | KVTether (message → KV); HeMeR (chunk ID → KV range); MemOS MemCube metadata; MORTIS typed components | One ID and dependency graph spanning harness objects, memory records and KV pages |
+| **G2** | Shared cross-layer lifecycle with propagation | P3, P6, D2 | MemOS lifecycle states; KVTether states; Self-GC sidecars; HEAR protocol | Lifecycle transitions (dead, suspended, consolidated, deleted) propagated across all three layers |
+| **G3** | Cross-layer consistency and deletion guarantees | P6, P7, D3 | Transaction-local cache restoration (2608.15939); SMem exact block deletion (2609.32395); ChronoMem versioning (2607.27773) | Transactional semantics: a rollback or forget is complete only when the transcript, the memory store and the KV state all reflect it, and this is verified by audit |
+| **G4** | Memory-tier-aware KV residency inside a shared serving engine | P5, P8, §3.5.1 | MemOS (outside engine); AgentKVShift (per-retrieval reuse); HeMeR (embodied) | Hot memory units kept as engine-resident, position-independent KV with staleness tracking under multi-tenant pressure |
+| **G5** | Edit-as-cache-operation for *both* context edits and memory updates | P1, P4 | AKV drop/repos; Leyline directives; Context-Folding rollback; SmoothAgent lookahead | One operation set covering memory write/update/delete as well as context trims, with history-aware reuse matching |
+| **G6** | Semantic, plan-aware retention signals in place of recency | P8, D4 | PACE planner hints; KVFlow/CacheScout/PBKV workflow prediction; MemDecay regions | A shared "future-use" signal produced by the agent and consumed by context, memory and KV policies alike |
+| **G7** | Cache-aware context and memory policies (cost-model in the loop) | P1, P2, K→C | ReFold; TokenPilot; Contexture; Don't Break the Cache | Context and memory policies that optimize measured TTFT/JCT and hit ratio, not token counts |
+| **G8** | Scheduling memory maintenance in tool-idle windows | P4, §2.6.5 | MORI/Continuum (idle windows for KV); LightMem (offline sleep-time consolidation) | Consolidation, KV re-encoding of updated memory, and prefetch placed into tool waits by the engine |
+| **G9** | Semantic (non-identical) KV reuse and cross-task migration for agents | §3.2 K6, P5 | KVCOMM/KVCMAS/LatentRemedy (identical content, different prefix); Plan Caching (response-level) | Reuse of KV across semantically equivalent but token-different states; cross-task KV migration with quality bounds |
+| **G10** | Stability under agent load | P10 | KV budgeter (2611.13412); session cap (2611.08902); TOPAS | Admission and budgeting that account for memory and context policies, not just KV demand |
+| **G11** | Memory-native models with servable, deletable state | §2.6.6, P6 | LiveMem; MemT-1.0; HiState checkpoints; Tail-style replay for hybrids | Prefix reuse, rollback and deletion for intrinsic memory states in a serving engine |
+| **G12** | Cross-layer benchmark | P12, D6 | LOCA-bench (context); MemoryAgentBench/LongMemEval-V2 (memory); TraceLab/AgentSysBench (serving) | One benchmark with fixed budgets across C, M and K that scores task success, latency/cost **and** consistency (rollback/forget audits) |
+
+---
+
+## 7. Innovation entry points for a new Agent context–memory–cache framework
+
+The entry points below are derived from the gaps. Each lists its building blocks, all mechanisms already demonstrated in the cited papers, and the open risk. They are design directions, not results.
+
+### 7.1 Architecture: one object ledger across harness, memory service and engine
+
+- **Entry point A1 — a Context-Memory-Cache Object Ledger (addresses G1, G2).** Every unit the agent handles (system prompt, tool definition, plan, observation, summary, memory record, skill) becomes a typed object with an ID, provenance, dependency edges and one lifecycle state. Each object has bindings to its text form, its memory record and its KV pages (span, positions, owning engine). *Building blocks*: KVTether's tracing of harness primitives into KV states; HeMeR's persistent chunk IDs mapped to KV ranges; MemOS MemCube metadata; Self-GC's indexed context objects; CWL's dependency-linked episodes. *Open risk*: the ledger's bookkeeping must stay off the critical path; KVTether and CacheScout both keep it there, but none of them covers memory objects.
+- **Entry point A2 — a bidirectional harness–memory–engine protocol (G2, G7).** Extend HEAR's harness–engine contract with memory events (write, consolidate, delete, promote, demote) and engine feedback (residency, pressure, hit ratio, recompute cost per object). *Building blocks*: HEAR (2610.06597); Leyline directives; AKV's stateless-API/stateful-server split. *Open risk*: protocol adoption by engines and harnesses; HEAR shows the coordination pays off (median TTFT 2.23x lower on SCBench) but covers only C–K.
+- **Entry point A3 — transactional cross-layer operations (G3).** Treat rollback, forget and consolidation as transactions over the ledger. A transaction commits only when the transcript, the memory store and the affected KV pages agree, with transaction-local KV restoration instead of a global flush. *Building blocks*: transaction-local cache restoration (2608.15939); ChronoMem snapshots; MemOS rollback design; SMem's exact block deletion as an architectural option. *Open risk*: audits (Bemula; auditable deletion) show that verification, not just mechanism, is needed.
+
+### 7.2 Memory paradigm: KV-aware, lifecycle-governed tiered memory
+
+- **Entry point B1 — multi-form memory units with cost-driven promotion (G4, G7).** Each memory unit can exist as text, as position-independent KV in the engine, or in parameters. Promotion and demotion are driven by measured engine cost and predicted reuse, not fixed heuristics. *Building blocks*: MemOS cross-type migration; AgentKVShift residual correction for reusing memory-unit KV (10–30% refresh); persistent Q4 KV for capacity; RPMem for the parametric tier. *Open risk*: KV forms are model-specific and position-sensitive (D5), so cross-backbone transfer (RPMem's strength) is lost at the KV tier.
+- **Entry point B2 — memory updates as KV reconciliation (G5).** A memory write or update reconciles only the affected KV ranges, as HeMeR does, extended to multi-agent concurrency with explicit isolation, which HeMeR leaves open. *Open risk*: consistency under concurrent writers.
+- **Entry point B3 — consolidation in tool-idle windows (G8).** Schedule consolidation, re-encoding of updated memory into KV, and prefetch of next-step memory during tool waits, which engines already detect (MORI, Continuum, TokenCake), in the spirit of LightMem's offline updates. *Open risk*: tool-duration unpredictability (Continuum's TTL robustness argument).
+- **Entry point B4 — governed forgetting that reaches the cache (G3).** A forget request deletes the memory record, invalidates every KV page derived from it (including suffix KV computed with it in context), and logs an audit. *Building blocks*: ledger dependencies (A1); Leyline's prefix-trimmed re-prefill mode "for semantic forgetting"; retrieval admissibility checks (2610.07309).
+
+### 7.3 Cache-reuse mechanism: lifecycle- and plan-aware, edit-native KV management
+
+- **Entry point C1 — lifecycle-state eviction with a shared future-use signal (G6).** Reclaim objects that are dead in the ledger first. Protect suspended objects by predicted next use, combining the agent planner's declared future reads (PACE), workflow prediction (KVFlow, CacheScout, PBKV) and tool timing (Continuum, MORI). *Expected effect, per the evidence*: closing part of the 28.1–39.8% vs 82.8% hit-ratio gap measured by KVTether.
+- **Entry point C2 — recompute-cost-aware placement (G4, G10).** Keep shared prefixes; when evicting within a history, evict the cheapest-to-recompute region first, i.e., the head after the shared prefix (Penelope), across GPU–CPU–SSD tiers (HiState, DualPath). Enforce a KV budget per active session to avoid metastable collapse (2611.13412, 2611.08902).
+- **Entry point C3 — edit-native cache operations for context *and* memory (G5).** Generalize AKV's drop/repos and Leyline's splice so that context trims, folding returns (Context-Folding's KV rollback), memory updates (HeMeR) and deletions (B4) all map to cache operations. Reuse matching must account for operation history, not just token prefixes. Keep positions bounded (AKV repos, PACE) so long sessions stay retrievable. *Open risk*: approximation error of KV that was computed with since-dropped context (AKV's own caveat; the rollback-consistency evidence).
+- **Entry point C4 — toward semantic KV reuse (G9).** Extend non-prefix correction (KVCOMM anchors, KVCMAS low-rank deviations, LatentRemedy latent tokens, AgentKVShift offsets) from "same content, different prefix" to "equivalent content, different tokens", with an explicit quality check. No located work does this for agents. It is the most speculative entry point.
+
+### 7.4 Evaluation entry point
+
+- **Entry point E1 — a cross-layer benchmark and audit suite (G12).** Fixed budgets across prompt tokens, memory size and KV capacity. Long-horizon, multi-session agent tasks such as LOCA-bench-style growth and LongMemEval-V2-style experience. Metrics: task success, TTFT/JCT, hit ratio, and **consistency audits**: the same-token/different-cache rollback audit of 2608.15939 and Bemula-style forget requests. This is also how any framework built from §7.1–§7.3 should be judged.
+
+---
+
+## 8. Conclusion
+
+From 2023 to 2026, each of the three layers matured on its own. Context management moved from summarization to recoverable, agent-controlled, lifecycle-aware context. Memory moved from text logs to learned, governed, multi-form memory. KV reuse moved from chat-oriented prefix caching to agent-aware retention, eviction and cache editing. In 2026 the layers began to meet pairwise, most strongly between context and KV. The evidence also shows *why* pairwise coupling is not enough. Content discarded at one layer persists at another (zombie KV, rollback inconsistency, unhonored forgetting). Memory reaches the engine only by re-encoding. Every layer relies on weak retention signals. Positions couple every reuse decision. No benchmark measures the three together. These are the entry points (§7) for a framework that governs Agent context, memory and cache as one system.
