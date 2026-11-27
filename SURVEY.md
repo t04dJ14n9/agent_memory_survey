@@ -20,7 +20,7 @@ The survey covers LLM agents that run **multi-turn autonomous loops**: chained t
 | Extraction | Abstract-level extraction by read-only fan-out workers, 100% coverage. Full text (PDF) read in part for the 23 papers marked **F** in §9. |
 | Numbers | Every number in this survey is taken from the cited paper's abstract or PDF text. "Up to", averages and baselines are kept as the paper states them. Where a paper's abstract and body disagree, both are reported. |
 | Venues | Stated only when an arXiv comment, a proceedings DOI or the venue's own page gives it. Otherwise "arXiv preprint". |
-| Knowledge base | `research-wiki/` (109 paper pages; the 22 core pages are enriched from full text). Notes per module: `notes/m1_context.md`, `notes/m2_memory.md`, `notes/m3_kv.md`, `notes/x_cross.md`. |
+| Knowledge base | `research-wiki/` (167 paper pages, one for every paper cited here; the 22 core pages are enriched from full text; gaps G1–G12 are mirrored in `research-wiki/gap_map.md`). Notes per module: `notes/m1_context.md`, `notes/m2_memory.md`, `notes/m3_kv.md`, `notes/x_cross.md`. |
 
 **Scope of absence claims.** When this survey says "no located work does X", it means none of the ≈170 verified candidates (and nothing else the searches returned) does X as of 2026-11-28. Closed production systems are not covered.
 
