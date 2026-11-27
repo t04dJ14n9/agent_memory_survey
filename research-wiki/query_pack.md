@@ -44,7 +44,7 @@ _Field gaps with stable IDs. Mirrors SURVEY.md §6 (2026-11-28). "Closest work" 
 | G5 | Edit-as-cache-operation covering both context edits and memory updates, with history-aware reuse matching | partially addressed (context side only) |
 | G6 | Semantic, plan-aware "future-use" retention signal shared by context, memory and KV policies | partially addressed (per layer) |
 | G7 | Cache-aware context and memory policies that optimize measured TTFT/JCT and hit ratio rather than tokens | partially addressed (context 
-## Key Papers (182 total)
+## Key Papers (183 total)
 - [paper:abhyankar2024_infercept_efficient_intercept] InferCept: Efficient Intercept Support for Augmented Large Language Model Inference: InferCept keeps context state across tool/environment interceptions instead of discarding and recomputing it (recompute was 37-40% of forwarding time)
 - [paper:annapureddy2026_epistemics_agent_memory] The Epistemics of Agent Memory: Measuring, and Governing, the Consolidation Decision in Long-Horizon LLM Agents: Studies the consolidation decision (keep, compress, abstract, forget) in long-horizon agents with learned boundaries, ConsolidationBench and governed 
 - [paper:arif2026_intentaware_caching_efficient] Intent-Aware Caching for Efficient LLM Serving
