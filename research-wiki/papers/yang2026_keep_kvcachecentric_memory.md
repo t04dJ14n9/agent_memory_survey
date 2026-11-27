@@ -16,37 +16,46 @@ added: 2026-11-27T17:25:58Z
 # KEEP: A KV-Cache-Centric Memory Management System for Efficient Embodied Planning
 
 ## One-line thesis
-_TODO: fill in after reading._
+Store embodied-planning memory as KV cache grouped by update frequency, selectively recomputed via multi-hop importance, and loaded layer-balanced, to cut prefill latency without losing accuracy.
 
 ## Problem / Gap
-_TODO._
+Text-based agent memory yields very long prompts and high prefill latency, and caching its KV is undermined because frequent memory updates invalidate every cached token after the changed segment. Fixed-size-block reuse and static recomputation (EPIC, CacheBlend) either recompute too much or lose cross-attention between memories, and per-layer KV loading and recomputation are imbalanced.
 
 ## Method
-_TODO._
+KEEP groups memory segments by update frequency with a sentence encoder: static groups (unchanged for the last t=10 steps) get joint KV computation and group-level retrieval, while dynamic groups get per-segment KV and segment-level retrieval (Static-Dynamic Memory Construction). Multi-hop Memory Re-computation propagates attention-based importance from the query through memories until the relevant set stabilizes, then recomputes KV only for that set at segment granularity in the next layer. Layer-balanced Memory Loading pre-loads, during early layers, the KV of memories guaranteed not to be recomputed later, with KV kept in CPU RAM. It is implemented on vLLM (about 2.8K lines of Python) via three interfaces: load_memory, prefill_layer, importance_evaluation.
 
 ## Key Results
-_TODO._
+- ALFRED, Qwen-2.5-32B (INT4), LoTA planner: KEEP SR 45.50%, TTFT 0.635s vs CacheBlend 41.37%, 1.209s (4.13% SR improvement, 1.90× TTFT reduction); vs full recompute 45.81%, 1.213s.
+- ALFRED, Qwen-2.5-14B: KEEP SR 44.30%, TTFT 0.236s vs CacheBlend 39.36%, 0.363s and full recompute 44.63%, 0.410s; with 40 retrieved segments KEEP gives 2.19× and 2.68× TTFT reduction over full recomputation on 14B and 32B.
+- Ablation on ALFRED (Qwen-14B): removing static-dynamic construction gives 6.94% SR drop and 1.54× TTFT increase; removing multi-hop recomputation gives 2.52% SR drop; removing layer-balanced loading gives 1.20× TTFT increase.
 
 ## Assumptions
-_TODO._
+- Single-agent embodied planning (ALFRED, WAH-NL) where memory is structured and divisible into segments (object status, task records), with retrieval following LoTA-Bench.
+- KV cache for all memory is held in slower, larger CPU RAM and loaded to GPU per query; each model runs on one NVIDIA A6000 GPU, the 32B model with INT4 weight-only quantization, and TTFT is the efficiency metric (prefill is over 90% of planning latency).
+- Static/dynamic threshold t=10 steps ("a typical length of one task"), with Qwen-2.5 models only.
 
 ## Limitations / Failure Modes
-_TODO._
+- Memory storage grows linearly with the number of memory tokens (stated in Background); no eviction, compaction or deletion policy for stale KV is described (not evaluated).
+- Evaluated only with a single agent on a single GPU: multi-tenant or multi-agent serving, shared KV across agents, and cross-session reuse are (not evaluated).
+- Small accuracy loss remains versus full recompute (for example 44.63% to 44.30% on 14B, ALFRED), and benefits depend on the update-frequency structure of embodied memory; other agent workloads such as dialogue or coding are (not evaluated).
 
 ## Reusable Ingredients
-_TODO._
+- Update-frequency-based grouping with different KV granularity per group (static: joint KV; dynamic: per-segment KV).
+- Attention-based multi-hop importance propagation to choose which memory segments to recompute, at segment rather than token granularity so only non-recomputed KV is loaded contiguously.
+- Layer-balanced pre-loading pipeline exploiting that a memory not recomputed at one layer is never recomputed later.
 
 ## Open Questions
-_TODO._
+- Does the static/dynamic grouping and segment-level recomputation transfer to non-embodied agent memory (conversation or tool-use memory) with different update patterns? _Not stated in source._
+- How would KEEP's per-memory KV store behave under multi-tenant serving, memory deletion or capacity limits on CPU RAM? _Not stated in source._
 
 ## Claims
-_TODO._
+_No claims tracked yet — populate via /proof-checker._
 
 ## Connections
 _Edges are recorded in `graph/edges.jsonl`; summarize here for human readers._
 
 ## Relevance to This Project
-_TODO._
+KEEP makes the agent memory layout (static vs dynamic groups, per-segment retrieval) the unit of KV-cache management inside vLLM, so memory-update frequency directly drives which KV is reused, recomputed or loaded from CPU RAM. It is a concrete memory-to-KV coupling for a single agent, but without multi-tenant governance or deletion, which is the gap a jointly governed context/memory/KV framework would address.
 
 ## Abstract (original)
 

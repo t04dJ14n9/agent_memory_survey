@@ -207,3 +207,5 @@ _Append-only timeline._
 - `2026-11-27T17:25:58Z` ingest_paper: ingested paper:chen2026_dppm_dualpath_parametric (arxiv:2610.11776)
 - `2026-11-27T17:25:58Z` ingest_paper: ingested paper:yang2026_memorydojo_benchmarking_poisoning (arxiv:2611.09721)
 - `2026-11-27T17:28:35Z` wiki-enrich: enriched paper:lin2025_towards_efficient_agents and paper:devoto2026_letting_models_manage from local-pdf-text; thesis of devoto2026 corrected (non-uniform gains; unchanged suffix)
+- `2026-11-27T17:35:11Z` ingest_paper: ingested paper:jiao2026_lamar_latent_multiagent (arxiv:)
+- `2026-11-27T17:36:18Z` wiki-enrich: enriched paper:yang2026_keep_kvcachecentric_memory from local-pdf-text (filled 10/10 sections)
