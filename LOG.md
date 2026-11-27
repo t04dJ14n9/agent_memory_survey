@@ -10,3 +10,21 @@ Dated log of each stage, newest last.
   - from `native_memory`: LiveMem 2608.02515, Can Agents Forget (Bemula) 2610.18052, RPMem 2609.23466, Metis 2607.26760, MemT-1.0 2610.26825, SMem "Memory as a cache" 2609.32395, auditable deletion (Ramesh) 2607.27539, User as Engram 2606.19172;
   - from `engram_serving`: aLoRA cross-model KV reuse for multi-turn adapter pipelines 2512.17910, CacheBlend 2405.16444 (kept as the RAG contrast case).
 - Left out as general inference with no Agent angle (brief Non-Goals): Marconi, Tail-Replay, SuffixReplay, POP, SPEED, SwiftKV, YOCO, and the parametric-memory-layer / unlearning-benchmark papers (memory layers, WMDP, TOFU, MUSE, NPO, etc.).
+
+## 2026-11-28 — Reviewer bridge test and source check
+
+- Cursor bridge test call (`mcp__cursor__cursor`, model `gemini-4-hydrogen-xhigh`, cwd = this folder): succeeded; it reported model "Gemini 4 Hydrogen 300K Extra High" and answered the probe correctly.
+- Source reachability (proxy unset): arXiv API and arXiv PDFs answer (200); OpenAlex answers (200, keyless shared budget); Semantic Scholar API returns 429 (rate-limited) with and without the proxy. A 429 is "source unavailable", not "no results".
+
+## 2026-11-28 — Named-system verification (arXiv API, abstracts fetched)
+
+Queries run on the arXiv API (hits in brackets): `all:KVTether` [1], `all:"KV Tether"` [0], `all:"KV-Tether"` [0], `all:AgentKVShift` [1], `all:KVShift` [0], `all:"KV Shift" AND all:agent` [0], `ti:Penelope` [8, one 2026 ML paper on latent reasoning, the rest physics], `all:Penelope AND all:cache` [1], `all:Penelope AND all:agent` [5], `ti:"cache engineering"` [2], `all:"cache engineering" AND all:agent` [4].
+
+| Named system | Verdict | Paper |
+|---|---|---|
+| Penelope | Found | arXiv:2611.00391, "Rethinking KV Cache Eviction for Agentic LLM Serving" (Fan et al., 2026-10-30); the system built in SGLang is named Penelope. Not to be confused with arXiv:2607.25915 "Penelope: Localized Latent Recurrence for Efficient Structured Reasoning", which is latent reasoning, not KV cache. |
+| KVTether | Found | arXiv:2609.39819, "Capture the lifecycle: KV Cache management in ReAct Agents with KVTether" (Fu et al., 2026-09-30). |
+| AgentKVShift | Found | arXiv:2607.21604, "AgentKVShift: Efficient KV Cache Reuse for Agentic Memory Systems" (Pandey et al.; the API lists published 2026-05-15 for a 2607 id, an inconsistency noted but not resolved). |
+| Cache Engineering | Found | arXiv:2610.28577, "Cache Engineering for Agents" (Fu, Wang et al., 2026-10-20); proposes the cache-engineering scheme and the AKV serving engine. |
+
+Also surfaced: PACE arXiv:2611.10240 (plan-aware KV retention plus bounded positions for long-horizon agents).
