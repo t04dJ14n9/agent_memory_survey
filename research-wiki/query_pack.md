@@ -30,11 +30,11 @@ The workspace already has related tracks whose summarized papers can seed the su
 - General LLM inference or static-generation KV-cache work with no Agent angle.
 - Generic context or caching techniques from before 2023.
 - Implementing or benchmarking the new framework.
-## Key Papers (26 total)
+## Key Papers (54 total)
+- [paper:annapureddy2026_epistemics_agent_memory] The Epistemics of Agent Memory: Measuring, and Governing, the Consolidation Decision in Long-Horizon LLM Agents: Studies the consolidation decision (keep, compress, abstract, forget) in long-horizon agents with learned boundaries, ConsolidationBench and governed 
+- [paper:bamidele2026_amvl_lifecyclemanaged_agent] AMV-L: Lifecycle-Managed Agent Memory for Tail-Latency Control in Long-Running LLM Systems: AMV-L manages agent memory items with utility-scored lifecycle tiers and bounded tier-aware retrieval, cutting p99 latency 4.4x and raising throughput
+- [paper:chhikara2025_mem0_building_productionready] Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory: Mem0 extracts candidate facts and applies LLM-chosen ADD/UPDATE/DELETE/NOOP against similar stored memories (graph variant Mem0g); on LOCOMO it report
+- [paper:fang2025_lightmem_lightweight_efficient] LightMem: Lightweight and Efficient Memory-Augmented Generation: LightMem stages memory as sensory filtering, topic-grouped short-term summaries and long-term memory with offline sleep-time consolidation, cutting to
+- [paper:fang2025_memp_exploring_agent] Memp: Exploring Agent Procedural Memory: Memp distils trajectories into step-level instructions and script-like procedures with build, retrieve, update and deprecation strategies; procedural 
 - [paper:hao2026_selfgc_selfgoverning_context] Self-GC: Self-Governing Context for Long-Horizon LLM Agents: Self-GC treats context as indexed objects (user turns, tool spans, skill state) whose fold/mask/prune lifecycle a side-channel planner proposes and th
-- [paper:he2026_inmodel_context_compression] In-Model Context Compression with Agentic Soft Tokens for Long-Horizon LLM Agents: ASTC uses a hybrid Gated-DeltaNet/attention model's recurrent state to turn already-absorbed agent context into soft tokens while keeping exact values
-- [paper:kang2025_acon_optimizing_context] ACON: Optimizing Context Compression for Long-horizon LLM Agents: ACON optimizes natural-language compression guidelines from failure analysis for both history and observation compression, cutting peak tokens 26-54% 
-- [paper:li2025_efficient_multiadapter_llm] Efficient Multi-Adapter LLM Serving via Cross-Model KV-Cache Reuse with Activated LoRA: Extending vLLM with Activated LoRA (aLoRA), base-aligned block hashing, and activation-aware masking enables cross-model KV-cache reuse across multi-t
-- [paper:li2026_memt10_towards_memorynative] MemT-1.0: Towards Memory-Native Evolution: MemT-1.0 builds memory-native foundation models using Gated DeltaNet-2 token-level updates and Mixture-of-Storage, achieving 1.86x faster inference an
-- [paper:li2026_user_engram_internalizing] User as Engram: Internalizing Per-User Memory as Local Parametric Edits: User as Engram stores per-user facts as surgical, composable edits in an Engram model's hash-keyed memory table while sharing one reasoning adapter, a
-- [paper:lindenbauer2025_complexity_trap_simple] The Complexity Trap: Simple Observation Masking Is as Efficient as LLM Summarization for Agent Context Management: In SWE-agent on SWE-bench Verified, masking old o
+- [paper:he2026_inmodel_context_compression] In-Model Context Compression with Agentic Soft Tokens for Long-Horizon LLM Agents: ASTC uses a hybrid Gated-Delt

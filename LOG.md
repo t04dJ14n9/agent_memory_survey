@@ -35,3 +35,12 @@ Also surfaced: PACE arXiv:2611.10240 (plan-aware KV retention plus bounded posit
 - 45 candidates, all verified by `verify_papers.py` (PASS, 45/45 via arXiv). Extraction: 8 read-only `aris-fanout-leaf` shards on abstracts; shard 8 did not return after a session restart and was processed by the one allowed sequential fallback. Coverage 45/45. Notes: `notes/m1_context.md`.
 - PDFs read in part (downloaded to `literature/pdfs/`, now git-ignored): MemGPT 2310.08560, Complexity Trap 2508.21433, ACON 2510.00615, Context-Folding 2510.11967, Don't Break the Cache 2601.06007.
 - Wiki: ingested 16 Module 1 papers (titles checked against the intended ids). Wiki total 26.
+
+## 2026-11-28 — Stage 2b: `/research-lit` Module 2 (Agent memory management)
+
+- Sources that answered: arXiv API (36 queries), OpenAlex (4 queries), WebSearch (2 queries), local PDFs (MemGPT). Semantic Scholar: HTTP 429 again.
+- 53 candidates (46 new plus 7 seeded `native_memory` papers), all verified (PASS, 53/53 via arXiv). 8 leaf shards (haiku), all returned; coverage 53/53. Notes: `notes/m2_memory.md`.
+- PDFs read in part: MemOS 2507.03724 (activation memory = KV cache, cross-type migration, §6.5 KV-injection study run in HF transformers with memory pre-cached on GPU), AgeMem 2601.01885 (memory tool table), Mem0 2504.19413, A-MEM 2502.12110, agent-native memory study 2606.24775.
+- Main counterexample to an "unintegrated" thesis: MemOS treats KV cache as a memory type with lifecycle and migration. The survey must scope the integration claim around it (no serving-engine prefix-cache integration, no agent-side context editing in its KV path).
+- Wiki: ingested 28 Module 2 papers (titles checked). Wiki total 54.
+- Module 3 notes started (`notes/m3_kv.md`) from the four named-system PDFs.
