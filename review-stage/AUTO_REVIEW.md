@@ -121,3 +121,95 @@ Suspicions and follow-up checks for Round 2/4:
 ### Status
 - Continuing to Round 2. Difficulty: medium. Reviewer backend: Cursor bridge (Gemini), same thread.
 - Additional self-correction found while fixing: KEEP (2602.23592) is implemented on top of vLLM (PDF "Implementation"), so it is not "outside a serving engine"; §2.5, §4.2 and §4.4 corrected, and KEEP marked F.
+
+## Round 2 (2026-11-28)
+
+### Assessment (Summary)
+- Score: 8/10 (up from 7)
+- Verdict: almost
+- Key criticisms: KEEP and CLM's Suffix Cache Reuse not propagated to §3.5, §4.2 and G4; KEEP wiki stub; inline role tags missing (LMCache, MemAgent long-context, Dynamic Cheatsheet, MemOS vision paper); §0.1 used "dialogue" while §9 used "agent (dialogue-evaluated)"; SeKV named but not cited; borderline role assignments (ChronoMem, Neuromem); §0.2 and §9 venue rules disagreed and OpenAlex proceedings URLs were not used uniformly; "22 core pages" was stale; KEEP's single-GPU scope; optional DOI-only papers (LaMAR, a memory-security survey).
+
+### Reviewer Raw Response
+
+<details>
+<summary>Click to expand full reviewer response</summary>
+
+Score: 8/10
+Verdict: almost
+
+Round 1's core factual, structural, and conceptual flaws were genuinely fixed: `AgentInfer` (`2512.18337`), `Plans Fade Fast` (`2606.22953`), and `2611.34147` (`"unchanged suffix"`) are now accurate and enriched in the wiki; Module 2 now has the required five-dimension structure (`§2.1–§2.5`) with clean internal cross-references (`§0.4`, `§2.4`, `§6 G8/G11`) and no broken `§7` entry-point numbering; `D6` is grounded in primary benchmarks; `§4.4` is split into two falsifiable claims positioned against `2607.08032`; and `§7.4` resolves the approximate-reuse vs strict-deletion conflict via taint tracking and strict objects. Four concrete sets of remaining issues keep this at `almost`.
+
+### Ranked Remaining Weaknesses
+
+1. **Incomplete propagation of `KEEP` (`arXiv:2602.23592`) and `Context Language Models` (`arXiv:2609.37725`) across §1, §3, §4, and §6**
+   - *Issue*:
+     - **`KEEP` omitted from §3.5 and `G4`, contradicting §2.5.2 / §4.2 / §4.4**: §2.5.2 (line 192), §4.2 (line 307), and §4.4 (line 326) establish that `KEEP` stores memory as KV on top of vLLM. Yet **§3.5.1** (line 272) still states `"Only MemOS (outside a serving engine) and HeMeR (embodied agents) give memory tiers a KV representation"`, **§3.5.6** (line 278) omits `KEEP` (and `HeMeR`) when stating no engine exposes an API to update/invalidate memory KV, and **§6 `G4`** (line 361) lists only `MemOS`, `AgentKVShift`, and `HeMeR`. In addition, `research-wiki/papers/yang2026_keep_kvcachecentric_memory.md` remains an unpopulated `_TODO._` stub even though `KEEP` is marked depth **F** in §9.
+     - **`CLM`'s `Suffix Cache Reuse (SCR)` omitted**: `Context Language Models` (`2609.37725`) was added only to §1.2 `C5` as `(context as a file)`. Its co-designed **Suffix Cache Reuse** mechanism in SGLang (`-35%` server-side compute at matched performance, in `shao2026_context_language_models.md`) is absent from §1.2 `C9`, §3.2 `K4`, and §4.2, missing a direct engine-side C–K co-design parallel to `2611.34147`, `Leyline`, and `AKV`.
+   - *MINIMUM fix*: Add `KEEP (2602.23592; vLLM)` to §3.5.1, §3.5.6 (noting single-agent scope with no deletion API), and §6 `G4`; enrich `yang2026_keep_kvcachecentric_memory.md` from its PDF; and cite `CLM + SCR (2609.37725)` in §3.2 `K4`, §4.2, and the cross-reference note in §1.2 (`C5`/`C9`).
+
+2. **Residual role-tag and inline `[contrast]`/`[non-original]` inconsistencies (§0.1, §2, §3, §9)**
+   - *Issue*:
+     - **Missing inline markers after §9 reclassifications**: `LMCache` (`2510.09665`) is now `contrast` in §9 (line 483), yet appears without `[contrast]` in §3.1 (line 206), §3.2 `K8` (line 227), and §3.4 `K1` (line 261). Likewise, `MemAgent (2507.02259)` and `Dynamic Cheatsheet (2504.07952)` are now `contrast` in §9 (lines 456, 464) but lack `[contrast]` in §2.1 (line 135) and §2.2(c) (line 161); `MemOS (vision paper, 2505.22101)` is now `non-original` in §9 (line 459) but lacks `[non-original]` in §2.1 (line 134).
+     - **Terminology and unindexed example in §0.1**: §0.1 (line 14) writes `"they are marked dialogue in §9"`, whereas §9 (line 422 and table rows) uses `agent (dialogue-evaluated)`. §0.1 (line 14) also names `SeKV` alongside `H2O` and `SnapKV` as excluded `[contrast]` examples, but unlike `H2O` and `SnapKV`, `SeKV` (`arXiv:2606.31145`, present in `.aris/tmp/lit/x_openalex.txt`) is not listed in §9.
+     - **Inconsistent `agent (dialogue-evaluated)` vs `contrast` / `agent` boundaries in §9**: `DPPM` (`2610.11776`, personalization on `PersonaMem-v2`/`PrefEval` with no agent loop) and `User as Engram` (`2606.19172`, per-user personalization) are tagged `agent (dialogue-evaluated)` rather than `contrast`, whereas `ChronoMem` (`2607.27773`, evaluated on `"long-horizon conversational benchmarks"`) and `Neuromem` (`2602.13967`, evaluated on `LoCoMo`/`LongMemEval`/`MemoryAgentBench`) remain plain `agent`.
+   - *MINIMUM fix*: Align §0.1 wording to `"agent (dialogue-evaluated)"`; add inline `[contrast]` / `[non-original]` tags on `LMCache`, `MemAgent (2507.02259)`, `Dynamic Cheatsheet`, and `MemOS (2505.22101)`; either add `SeKV` (`2606.31145`) to §9 as `contrast` or drop it from §0.1's parenthetical; and align `DPPM`, `User as Engram`, `ChronoMem`, and `Neuromem` consistently with §0.1.
+
+3. **Contradictory venue rules between §0.2 and §9, plus stale enriched-page count in §0.2**
+   - *Issue*:
+     - §0.2 (line 23) still gives the old venue rule (`"arXiv comment, a proceedings DOI or the venue's own page"`), directly contradicting §9 (line 422), which adds `"journal-ref"`, `"camera-ready PDF"`, and `"arXiv preprint (OpenAlex lists …)"`. §9 also applies OpenAlex venues inconsistently: entries like `A-MEM`, `KVFlow`, `H-MEM`, `Memp`, `KVCOMM`, `Q-KVComm`, `TrustMem`, and `U-Fold` promote OpenAlex DOIs directly into the Venue column, whereas `Context-Folding`, `ACE`, `MemoryAgentBench`, `ThunderAgent`, and `Neuromem` are hedged as `"arXiv preprint (OpenAlex lists …)"` even though `.aris/tmp/lit/m*_openalex.txt` supplies direct `mlresearch/v306` (ICML 2026) and `proceedings.iclr.cc` (ICLR 2026) proceedings links.
+     - While the `181 paper pages: 180 cited (179 arXiv + 1 DOI-only) + 1 namesake` count in §0.2 (line 24) matches §9 (180 `| arXiv:` rows + 1 venue-only entry = 181 entries, with `2607.25915` as the namesake), line 24 still reads `"the 22 core pages are enriched from full text"`, conflicting with line 22 (`"24 papers marked F in §9"`), the enrichment of `AgentInfer` and `2611.34147`, and `KEEP`'s unenriched wiki stub.
+   - *MINIMUM fix*: Update §0.2 (line 23) to match §9 (line 422), apply the OpenAlex/proceedings-URL convention uniformly across §9, and update line 24's `"22 core pages"` once `KEEP` is enriched.
+
+4. **Minor scoping refinement on `KEEP` in §4.4 and remaining DOI-only exclusions**
+   - *Issue*: In §4.4 Claim 1 (line 326), `KEEP` is described as implemented inside vLLM `"for single embodied agents"`. Reading `literature/pdfs/2602.23592.pdf` (§5–§6) confirms it runs single-request embodied planning on one A6000 GPU via custom `prefill_layer`/`torch.cuda()` offload hooks—not multi-tenant shared prefix caching under concurrent eviction—which is worth stating explicitly so Claim 1's `"shared, multi-tenant serving engine"` qualifier is airtight. Separately, two non-arXiv works flagged in Round 1 (`LaMAR`, *ASE 2026*, `doi:10.1145/3832783.3837423`; and *A Survey on Long-Term Memory Security in LLM Agents*, *EMNLP 2026*, `doi:10.18653/2026.emnlp-main.2296`) remain excluded solely because the workflow avoided DOI-only ingest even though `ACL 2026 PACE` is already included via OpenAlex DOI.
+   - *MINIMUM fix*: Clarify `KEEP`'s single-request, single-GPU vLLM evaluation in §4.4 Claim 1, and optionally mention `LaMAR` (`K5`) and the EMNLP 2026 security survey (`§2.5.3` `[non-original]`) if DOI-only entries are permitted alongside `ACL 2026 PACE`.
+
+---
+
+### Claims Verified as Correct
+
+**Checks of Round 1 fixes & structural integrity:**
+- **Module 2 restructure & cross-references (`SURVEY.md`)**: Now has exact 5 subsections (`§2.1–§2.5`), matching Modules 1 and 3 (`§2.2(a)/(b)/(c)`, `§2.4`, `§2.5`). All cross-references (`§0.4`, `§2.4 → §2.5`, `§6 G8/G11 → §2.5.5/§2.5.6`, `§7.2 B1–B4`, `§7.3 C3 → B3`, `§7.4 → A3/B3`, `§7.5 → §7.1–§7.4`) resolve cleanly with no broken pointers.
+- **Inventory count (`§0.2`, `§9`)**: Verified `180` `| arXiv:` table rows + `1` DOI-only entry (`ACL 2026 PACE`) = `181` entries (`180` cited + `1` disambiguation namesake `2607.25915`), matching the `181` files in `research-wiki/papers/` (`180` arXiv + `1` `arxiv: null`).
+- **`AgentInfer` (`2512.18337`, §4.2, §4.4)**: Verified updated text matches `lin2025_towards_efficient_agents.md` (`AgentCompress` asynchronously pre-computes KV of reconstructed context; `AgentSAM` uses cross-session memory only for speculative-decoding drafts; `AgentSched` does KV-aware scheduling).
+- **`Model-driven compaction` (`2611.34147`, §1.3, §4.1)**: Verified `GPT 6.1` `21% → 56%`, Kimi `41%` fewer input tokens, and `"unchanged suffix"` KV reuse cutting prefill up to `15%` (`devoto2026_letting_models_manage.md`).
+- **`Plans Fade Fast` (`2606.22953`, §1.4, §1.5.4)**: Verified verbatim against `mehta2026_plans_fade_fast.md` (`4.1x` contrast decay on Llama-3.1-70B in replay pairing vs `56.7% → 22.0%` naive eviction where keeping only the plan fails to recover the gap).
+- **`HeMeR` (`2611.16487`, §2.5.2, §4.2, §4.4)** & **`D6` (`§4.3`)**: `HeMeR`'s PyTorch + HF Transformers + PEFT substrate is accurately stated, and `D6` now rests on primary benchmarks with `2607.08032` properly marked `[non-original]`.
+
+**Newly added papers & remaining Memory-Update spot-checks (>25 claims verified against PDF/wiki abstracts):**
+1. **`KEEP` (`arXiv:2602.23592`) — §2.5.2, §4.2**: Verified directly in `literature/pdfs/2602.23592.pdf` (`~2.8K` lines on vLLM, one A6000 per model, `2.68x` speedup vs text-based memory on ALFRED at 40 segments on 32B, `+4.13%` SR and `1.90x` TTFT reduction vs CacheBlend on 32B INT4).
+2. **`CLM` (`arXiv:2609.37725`) — §1.2 C5**: Context treated as a file (`shao2026_context_language_models.md`).
+3. **`AgentDiet` (`arXiv:2509.23586`) — §1.2 C6, §1.5.3**: Removes useless/redundant/expired trajectory content for `39.9%–59.7%` fewer input tokens at unchanged performance (`xiao2025_reducing_cost_llm.md`).
+4. **`MemoryDojo` (`arXiv:2611.09721`) — §1.5.3**: All five tested memory systems susceptible to cross-session memory poisoning (`yang2026_memorydojo_benchmarking_poisoning.md`).
+5. **`TrustMem` (`arXiv:2606.25161`) — §1.5.3**: Memory updates can omit, corrupt, or hallucinate content (`yang2026_trustmem_learning_trustworthy.md`).
+6. **`DPPM` (`arXiv:2610.11776`) — §2.2(b)**: Fuses an Evidence path and a Delta path into history-conditioned LoRA adapters (`chen2026_dppm_dualpath_parametric.md`).
+7. **`U-Fold` (`arXiv:2601.18285`) — §1.2 C4, §1.5.4**: Identifies irreversible loss of fine-grained constraints and intermediate facts in prior folding methods (`su2026_ufold_dynamic_intentaware.md`).
+8. **`Cache-to-Cache` (`arXiv:2510.03215`) — §3.2 K5, §6 G9**: Projects and fuses one model's KV cache into another's (`fu2025_cachetocache_direct_semantic.md`).
+9. **`LCGuard` (`arXiv:2605.22786`) — §3.2 K5, §7.4**: Guards against sensitive-content reconstruction through shared KV (`asif2026_lcguard_latent_communication.md`).
+10. **`MemRL` (`arXiv:2601.03192`) — §2.1, §4.2**: Runtime RL on episodic memory without weight updates (`zhang2026_memrl_selfevolving_agents.md`).
+11. **`Recursive Language Models` (`arXiv:2512.24601`) — §1.2 C6**: Treats long prompts as an external environment with programmatic recursive self-calls (`zhang2025_recursive_language_models.md`).
+12. **`ProphetKV` (`2602.02579`), `H2O` (`2306.14048`), `SnapKV` (`2404.14469`)**: Verified `[contrast]` RAG/general-eviction baselines (`wang2026_prophetkv_userquerydriven_selective.md`, `zhang2023_h2o_heavyhitter_oracle.md`, `li2024_snapkv_llm_knows.md`).
+13. **Previously unchecked numeric claims verified verbatim**: `MemT-1.0` (`2610.26825`: `1.86x` speedup, `66x` less storage at 128K), `User as Engram` (`2606.19172`: `~33,000x` smaller footprint), `MORI` (`2606.00866`: `+64%` throughput, `-72%` p90 TTFT), `DualPath` (`2602.21548`: `1.87x` offline / `1.96x` avg online, SIGCOMM 2026 DOI), `Leyline` (`2606.01065`: `+11.2 pp` hit rate, `-241 ms`), `SmoothAgent` (`2607.00151`: `11.9x` TTFT), `ReFold` (`2610.07863`: halves KV memory), `Coca-Cola` (`2611.06500`: `70.01%–89.24%` tokens), `RR-Evict` (`2609.32278`: `-75.4%` P99 TTFT), `CacheScout` (`2608.14624`: `+10–18` points), `KVCOMM` (`2510.12872`: `>70%` reuse, `7.8x`), `PolyKV` (`2604.24971`: `19.8 GB → 0.45 GB`), `Q-KVComm` (`2512.17914`: `5–6x`), `MemDecay` (`2607.10582`: `148–189` vs `14–16` steps), `CWL` (`2606.11213`: `89` tasks / `80M` tokens), `ARC` (`2601.12030`: `+11%` BrowseComp-ZH), `AWM` (`2409.07429`: `24.6% / 51.1%`), `Reflexion` (`2303.11366`: `91%` HumanEval), `Zep` (`2501.13956`: `94.8% vs 93.4%`), `FadeMem` (`2601.18642`: `45%` storage), `LRE` (`2606.20954`: `93%` accuracy), `AMV-L` (`2603.04443`: `3.1x / 4.4x`), `Agentic Plan Caching` (`2506.14852`: `50.31% / 27.28%`), `Hierarchical procedural memory` (`2512.18950`: `2,851 → 187`), and `Auditable deletion` (`2607.27539`: `6/8` records `<2%` perplexity).
+
+---
+
+### Memory Update
+
+For Round 3/4:
+- Confirm `KEEP` is propagated into `§3.5.1`, `§3.5.6`, and `§6 G4`, its wiki page (`yang2026_keep_kvcachecentric_memory.md`) is enriched, and `CLM`'s `Suffix Cache Reuse (SCR)` is represented in `§3.2 K4` and `§4.2`.
+- Confirm inline `[contrast]`/`[non-original]` tags (`LMCache`, `MemAgent 2507.02259`, `Dynamic Cheatsheet`, `MemOS 2505.22101`), the `§0.1` `"dialogue"` vs `"agent (dialogue-evaluated)"` wording, `SeKV`, and borderline `DPPM` / `User as Engram` / `ChronoMem` / `Neuromem` classifications are reconciled.
+- Confirm `§0.2` and `§9` state one consistent venue rule and accurate enriched-page count (`24` vs `22`).
+- Spot-check remaining minor numeric citations not yet inspected in `§1–§3` (`Mem-α`, `Memp`, `Memory-R1`, `G-Memory`, `LightMem`, `Oblivion` `120K`, `Contexture` `64%`, `Evolving Infra` `256 GB300`, `TOPAS`, `HiState`, `Bursts 2611.13412` `≈10%`, `Renewal Law 2611.08902`, `MORTIS`, `Nexus`).
+
+</details>
+
+### Actions Taken
+- KEEP added to §3.5 item 1 and item 6 (its vLLM memory interfaces handle updates for one embodied agent; neither KEEP nor HeMeR defines deletion) and to G4. KEEP wiki page enriched from full text. §4.4 Claim 1 now states KEEP's evaluation scope (one A6000 per model, single-agent embodied planning, no reported multi-tenant or concurrent serving); a grep of the PDF for concurrency or multi-tenant terms found nothing.
+- CLM's Suffix Cache Reuse (35% less server-side compute than standard SGLang at matched performance, from the abstract) added to K4, to the §4.2 C–K list, and to the §1.2 note.
+- Inline `[contrast]` for LMCache (§3.1, K8, §3.4), MemAgent 2507.02259 (§2.1) and Dynamic Cheatsheet (§2.2c); `[non-original]` for the MemOS vision paper (§2.1). §0.1 now says `agent (dialogue-evaluated)` and groups personalization memory (DPPM, User as Engram) there. SeKV dropped from §0.1 because it is not cited. ChronoMem and Neuromem re-tagged as dialogue-evaluated.
+- §0.2 and §9 now share one venue rule. Proceedings PDF URLs reported by OpenAlex (PMLR v306, proceedings.iclr.cc) are counted as the venue's own record, giving Context-Folding, Neuromem and ThunderAgent ICML 2026, and ACE and MemoryAgentBench ICLR 2026. No "OpenAlex lists" hedges remain. Enriched-page count updated to 25.
+- LaMAR (ASE 2026, DOI-only, abstract via OpenAlex) added to K5 and §9 and ingested in the wiki. The EMNLP memory-security survey was not added: it is non-original and the survey already marks security evidence as thin with primary papers (MemoryDojo, TrustMem).
+- Counts: 182 wiki pages = 181 cited (179 arXiv + 2 DOI-only) + 1 namesake. Number check clean apart from known false positives (section numbers, DOIs).
+
+### Status
+- Continuing to Round 3. Difficulty: medium.
