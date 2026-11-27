@@ -16,37 +16,45 @@ added: 2026-11-27T16:52:45Z
 # Letting Models Manage Their Own Context: Where We Stand
 
 ## One-line thesis
-Model-driven compaction via a context API beats harness-triggered summarization at tight budgets, and engines can reuse the KV of the unchanged part of an edited context (prefill up to 15% less per request).
+Giving models a context API for self-managed compaction helps some models at tight budgets (GPT 6.1: 21%→56% at 32K on OfficeQA Pro v2) but not uniformly; engines can reuse the KV of the unchanged suffix after an edit (prefill up to 15% less per request).
 
 ## Problem / Gap
-_TODO._
+Harnesses trigger context compaction by a fixed heuristic when the window fills, which can be lossy, and any context edit invalidates the engine's KV cache from the edit onward, so a shorter context is not automatically cheaper. It is unclear whether current models can manage their own context effectively and whether engines can make such edits cheap.
 
 ## Method
-_TODO._
+The authors give models NOOA's context API (a collapse call that replaces an event range with a summary, with originals archived and retrievable by tag), a live context-usage indicator, an instruction to consider compacting only at 85% usage, and a context-pressure warning. This is compared with harness-driven compaction at 80% of the budget (keeping the initial instructions and the 10 most recent events) on OfficeQA Pro v2 and MLE-bench Lite across budgets from 8K to 512K, with four models. They also pair the API with a suffix KV reuse prototype in SGLang (Qwen3.6-27B) that reuses the KV of the unchanged suffix after an edit instead of recomputing it.
 
 ## Key Results
-_TODO._
+- OfficeQA Pro v2 at a 32K budget: GPT-6.1 Sol score 21% to 56% (nearly 3x) under model-driven vs. harness-driven; Kimi K3 processes 41% fewer cumulative input tokens (36M vs. 62M) with score 43% vs. 41%.
+- Models differ: GPT, Kimi and DeepSeek call the API in 42-53% of tasks, Claude Opus 5.5 in 4%; median request shrink per compaction is 3.7x for GPT vs. 1.5x for Opus; gains shrink as the budget grows and are much smaller on MLE-bench Lite.
+- Suffix KV reuse vs. standard prefix caching (Qwen3.6-27B, 32K context; MLE-bench Lite, OfficeQA Pro, DeepSWE): prefill compute per request cut by 4-15% with no measurable impact on task accuracy; largest on OfficeQA Pro (+15.1% ± 0.8 under model-driven).
 
 ## Assumptions
-_TODO._
+- Context pressure is simulated by shrinking the context budget (8K to 512K) as a proxy for longer tasks; a fallback drops the oldest events if a request exceeds the budget.
+- Suffix KV reuse is an approximation to full recomputation, aimed at preserving useful model state while reducing serving compute work; the models are assumed able to use a context API they were not necessarily trained on.
 
 ## Limitations / Failure Modes
-_TODO._
+- Small benchmarks (90 questions in OfficeQA Pro v2, 22 competitions in MLE-bench Lite), four models of unknown training; the explanation for GPT's stronger results is a conjecture, not a tested claim.
+- Suffix KV reuse was evaluated with one open model (Qwen3.6-27B) in one serving engine; prefill compute was measured, not end-to-end latency or cost.
+- Model-dependent behavior: Opus rarely uses the API, and "context anxiety" makes Kimi and DeepSeek compact early (without the timing instruction they score about 8 points below the harness baseline at budgets of 128K and above).
 
 ## Reusable Ingredients
-_TODO._
+- A model-facing context API with archive-by-tag (collapse a range into a summary, retrieve originals) plus a live usage indicator and pressure warning.
+- Suffix KV reuse after a context edit as a serving primitive (approximate), measured by prefill-token reduction per request and task-reward delta.
+- Evaluation protocol: sweep context budgets to vary context pressure, and plot score against cumulative input tokens.
 
 ## Open Questions
-_TODO._
+- Can models be trained to decide when and what to compact so the capability is reliable across models (the paper names this as a direction)?
+- How should serving release KV entries that edited context no longer needs, and what does approximate suffix reuse do to accuracy at longer horizons and with other models?
 
 ## Claims
-_TODO._
+_No claims tracked yet — populate via /proof-checker._
 
 ## Connections
 _Edges are recorded in `graph/edges.jsonl`; summarize here for human readers._
 
 ## Relevance to This Project
-_TODO._
+Empirical evidence for coupling a context-management policy (model-driven compaction) with a KV-cache mechanism (suffix reuse after edits), a direct instance of the context-KV link the survey examines. It does not involve persistent agent memory, so the memory leg of a jointly governed framework remains outside its scope.
 
 ## Abstract (original)
 

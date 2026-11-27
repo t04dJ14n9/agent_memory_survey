@@ -19,34 +19,43 @@ added: 2026-11-27T16:52:23Z
 AgentInfer co-designs agent inference architecture and system: dual-model reasoning, cache-aware scheduling, speculative decoding from multi-session semantic memory, and asynchronous memory compression (1.8-2.5x speedup).
 
 ## Problem / Gap
-_TODO._
+Agent latency comes from the accumulated cost of reasoning loops, context growth and tool interactions, not from isolated per-token inference, so per-token optimizations (quantization, summarization, SJF scheduling) can backfire. The paper shows these standard techniques raise retries, interaction turns or KV-cache evictions for long-context agents (15% hit rate above 32K tokens under SJF).
 
 ## Method
-_TODO._
+AgentInfer combines four modules: AgentCollab (a large model plans and rescues stalled trajectories, a small model runs most Think steps, switched by a self-reported PROGRESS check), AgentSched (a shadow-price controller that blends SJF with KV-cache-preserving scheduling), AgentSAM, and AgentCompress. AgentCompress asynchronously distills the reasoning/environment memory with a small model (triggered when context exceeds 5K tokens and a search loop completes) and keeps the reasoning memory; the KV of the reconstructed context is calculated asynchronously before it takes effect, to avoid KV re-computation cost due to prefix changes of many originally cached tokens as well as the summarized content. AgentSAM builds a suffix automaton for speculative decoding by merging the current session's context with the top-K most semantically similar historical contexts from other sessions, retrieved from a centralized repository of past prompts and LLM responses and weighted by similarity.
 
 ## Key Results
-_TODO._
+- Full stack on BrowseComp-zh (DeepDiverV2-38B, TP8; 7B collaborator TP2): overall QPS vs. baseline 1.97x at Nparallel = 4 and 2.52x at Nparallel = 16 with all four components (Table 13).
+- AgentCompress on BrowseComp-zh: token consumption reduced by over 50% and end-to-end latency cut by 6-42% depending on load; accuracy 18.30% (Google Search baseline) vs. 21.80% (Search Compression) and 19.03% (Context Compression).
+- AgentSAM vs. no speculative decoding (TP=2, batch 4): end-to-end latency -21.2% (LLM latency -26.0%) vs. -16.3% (-20.7%) for plain SAM; AgentSched vs. FCFS: average KV cache hit rate 63% to 72%, end-to-end latency 0.904x.
 
 ## Assumptions
-_TODO._
+- Validated on Deep Research agents (BrowseComp-zh; openPangu-DeepDiverV2 models; vLLM-Ascend on Ascend 910B3 NPUs); the paper states the principles apply to other agents (e.g., coding, dialogue) but does not test them.
+- Cross-session memory is a centralized repository of prompts and responses from all users and sessions; in evaluation it is built from the generated sequences of all other BrowseComp-zh questions, excluding the current one.
+- Retained reasoning memory is required: keeping only compressed context memory doubled search iterations (about 1.8x end-to-end latency).
 
 ## Limitations / Failure Modes
-_TODO._
+- Compression slightly increases agent trajectory turns, which the authors attribute possibly to summary information loss or train/inference distribution shift, reducing potential gains.
+- AgentSAM's marginal speedup shrinks at high concurrency because speculative decoding is often deactivated for very large batches.
+- Staleness, privacy or cross-user leakage of the shared cross-session memory (not evaluated); no ablation isolating asynchronous KV pre-calculation from synchronous recomputation (not evaluated).
 
 ## Reusable Ingredients
-_TODO._
+- Asynchronous compaction that pre-computes the KV of the rewritten context before swapping it in, while retaining reasoning memory and distilling only environment-interaction memory.
+- Shadow-price scheduler score (a x hit - (b + lambda) x need_eff + c x wait) that moves between SJF and KV-aware modes with KV demand/capacity pressure.
+- Merged suffix automaton over session plus top-K similar cross-session contexts as a cross-session memory source for speculative decoding.
 
 ## Open Questions
-_TODO._
+- Does the asynchronous KV-precompute-then-swap pattern remain beneficial when compaction is triggered by the model or by memory governance rather than a fixed 5K-token threshold?
+- How should cross-session speculative-decoding memory be governed (selection, expiry, isolation between users) when it also serves as agent memory?
 
 ## Claims
-_TODO._
+_No claims tracked yet — populate via /proof-checker._
 
 ## Connections
 _Edges are recorded in `graph/edges.jsonl`; summarize here for human readers._
 
 ## Relevance to This Project
-_TODO._
+A systems-level example that couples context compression (AgentCompress), cross-session memory reuse (AgentSAM) and KV-cache-aware scheduling (AgentSched) in one stack, which is the C-M-K coupling the survey targets. Its only explicit link between compression and KV is the asynchronous KV pre-calculation; joint governance of what is compressed, remembered and cached is not addressed.
 
 ## Abstract (original)
 
