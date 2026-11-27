@@ -52,3 +52,11 @@ From modules 1–3:
 | KVTether 2609.39819 / Cache Engineering 2610.28577 / Leyline 2606.01065 / Contexture 2611.26980 | Not addressed | Not addressed | Yes (core contribution of each) | PDFs |
 
 Rule for SURVEY.md: the "KV/engine: no" columns in the module notes mean "abstract silent"; never count them as negative evidence.
+
+## Correction (2026-11-28, review rounds 1–2) — supersedes the AgentInfer row above
+
+- **AgentInfer 2512.18337 does link context compression to KV**: AgentCompress computes the KV of the reconstructed (summarized) context asynchronously before it takes effect, "to avoid KV (re-)computation cost due to prefix changes" (PDF p.9; summary ≈20 s, 2–3 agent rounds). Its cross-session memory (AgentSAM) is used only for speculative-decoding drafts, not for KV. The row above ("no described link from compression to KV state") is wrong.
+- **KEEP 2602.23592 (DAC 2026)** is a missing M–K row: it stores embodied-planning memory as KV inside vLLM (about 2.8K lines, `load_memory`-style interfaces, one A6000 per model), with mixed-granularity memory groups and selective cross-group recomputation; single agent, no deletion semantics, no reported multi-tenant serving.
+- **HeMeR 2611.16487** is evaluated on PyTorch + HF Transformers + PEFT (2× RTX A6000), not a shared serving engine.
+- **Context Language Models 2609.37725** adds a C–K example: Suffix Cache Reuse co-designed for CLM serving (35% less server-side compute than standard SGLang at matched performance).
+- SURVEY.md §4.2 and §4.4 carry the corrected versions.
