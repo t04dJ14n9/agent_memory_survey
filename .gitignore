@@ -4,3 +4,5 @@ __pycache__/
 literature/pdfs/*.pdf
 .aris/cache/
 .aris/verify-papers/
+.aris/survey-run.jsonl
+.aris/survey-run.err
