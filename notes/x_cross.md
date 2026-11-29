@@ -60,3 +60,15 @@ Rule for SURVEY.md: the "KV/engine: no" columns in the module notes mean "abstra
 - **HeMeR 2611.16487** is evaluated on PyTorch + HF Transformers + PEFT (2× RTX A6000), not a shared serving engine.
 - **Context Language Models 2609.37725** adds a C–K example: Suffix Cache Reuse co-designed for CLM serving (35% less server-side compute than standard SGLang at matched performance).
 - SURVEY.md §4.2 and §4.4 carry the corrected versions.
+
+## Correction 2026-11-29 — full-text audit of 16 abstract-only papers
+
+Reports: `review-stage/fulltext-audit-2026-11-29/w1.md`–`w4.md` (six fixed questions per paper, verbatim quotes checked against the PDF text). None falsifies Claim 1 or Claim 2. Changes carried into SURVEY.md:
+- K→M row: Bemula (2610.18052) measures no KV state and names caches out of scope; it is M-layer evidence only.
+- Evolving Infra (2611.12304) is the strongest C–K system: harness branch IDs and router-inferred compaction versions drive KV eviction priority in a shared, concurrent SGLang-based cluster on agent workloads; no memory store, replaced history evicted first rather than purged. Added to Claim 1's "closest".
+- SMem (2609.32395) is the closest to Claim 2: exact, by-construction removal of every memory row derived from a deleted block, but only where context store and cache are one object, in a from-scratch architecture; no transcript, no separate store. CLM's Suffix Cache Reuse keeps stale suffix KV by design.
+- D2 reworded: no propagation across all three layers; pairwise C→K propagation exists (MORTIS KV-band demotion, Evolving Infra eviction priority).
+- D4: PACE's 93% → 64% is its retention-only ablation; full PACE holds 97–100%.
+- Self-GC and CWL price the provider prefix-cache break but operate above the KV layer; CWL keeps no recoverable archive.
+- LiveMem and MemT-1.0 keep memory state separate from KV and per stream/trajectory; MSA (QA/needle only) relabelled `[contrast]` and moved to KV-as-memory; BIO-MEMART is multi-user access control over KV blocks.
+- HeMeR's 2.94 s → 1.87 s is the real-world setting only (ALFWorld 0.90 → 0.18 s, Habitat 2.68 → 1.82 s).
