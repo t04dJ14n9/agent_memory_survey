@@ -102,3 +102,11 @@ Also surfaced: PACE arXiv:2611.10240 (plan-aware KV retention plus bounded posit
 - Review tracing: `save_trace.sh` was not run (the Cursor bridge is not one of the skill's traced backends). The verbatim reviewer responses are `review-stage/ROUND_{1..4}_RESPONSE.md`, also embedded in `review-stage/AUTO_REVIEW.md` and `review-stage/REVIEWER_MEMORY.md`.
 - The final review score (9.5/10, "ready") applies to commit `572878e`. The MemSkill id/reference, "(arXiv / DOI)" headers and these final-check edits came after it and were not re-reviewed.
 - Housekeeping note: downloaded PDFs are local and git-ignored. `.aris/survey-run.jsonl` (this run's stream log, untracked) contains the proxy credential in clear text from an early environment check; it was never committed.
+
+## 2026-11-29 — Full-text audit of abstract-only papers; Octopus/HeMeR wiki pages
+
+- Prompted by a note that only 24 of 181 references were read in full: read the full text of the 16 abstract-only papers the cross-cutting claims lean on most (Claim 2's closest set; the M–K list; C–K systems at serving scale; D1/D2 evidence). Four sonnet workers, six neutral questions per paper with verbatim quotes; I re-checked the quotes behind every edit against the extracted text (`grep -a`; two extracts contain NUL bytes).
+- Result: none falsifies Claim 1 or Claim 2. One outright error fixed (Bemula cited as K→M evidence, though it measures no KV). Near-misses now named in §4.4 (Evolving Infra for Claim 1, SMem for Claim 2). D2 and D4 reworded; about 20 qualifications across §1.4, §2.1, §2.4–2.5, §3.2–3.5, §4, §5, §7; two single-author citations fixed (PACE, AMV-L); MSA → `[contrast]`, BIO-MEMART → dialogue-evaluated. Depth F now 40 of 181.
+- Octopus and HeMeR wiki pages re-filled from full text (forced, 9/9 sections); Octopus's relevance line no longer overstates it as joint governance. Query pack rebuilt.
+- Reports: `review-stage/fulltext-audit-2026-11-29/`. Correction appended to `notes/x_cross.md`.
+- Not done: the reviewer re-round on `572878e..HEAD`. The call to the Cursor bridge from Bash was blocked by the session's permission classifier; it needs the user's approval or a session started in this folder with the bridge loaded. The 9.5/10 score applies to `572878e`, not to these edits.

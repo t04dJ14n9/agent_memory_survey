@@ -211,3 +211,5 @@ _Append-only timeline._
 - `2026-11-27T17:36:18Z` wiki-enrich: enriched paper:yang2026_keep_kvcachecentric_memory from local-pdf-text (filled 10/10 sections)
 - `2026-11-27T17:40:42Z` wiki-enrich: enriched paper:zhou2026_are_ready_agentnative from local-pdf-text (filled 9/10 sections)
 - `2026-11-27T17:43:03Z` ingest_paper: ingested paper:zhang2026_memskill_learning_evolving (arxiv:2602.02474)
+- `2026-11-29T15:19:07Z` wiki-enrich: re-enriched paper:sha2026_octopus_one_brain from local-pdf-full-text (forced, 9/9 sections; previously abstract-filled)
+- `2026-11-29T15:19:07Z` wiki-enrich: re-enriched paper:chun2026_hemer_heterogeneous_memory from local-pdf-full-text (forced, 9/9 sections; previously abstract-filled)
