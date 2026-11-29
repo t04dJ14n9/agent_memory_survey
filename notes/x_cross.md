@@ -72,3 +72,14 @@ Reports: `review-stage/fulltext-audit-2026-11-29/w1.md`–`w4.md` (six fixed que
 - Self-GC and CWL price the provider prefix-cache break but operate above the KV layer; CWL keeps no recoverable archive.
 - LiveMem and MemT-1.0 keep memory state separate from KV and per stream/trajectory; MSA (QA/needle only) relabelled `[contrast]` and moved to KV-as-memory; BIO-MEMART is multi-user access control over KV blocks.
 - HeMeR's 2.94 s → 1.87 s is the real-world setting only (ALFWorld 0.90 → 0.18 s, Habitat 2.68 → 1.82 s).
+
+## Correction 2026-11-29 (second pass) — the remaining 15 §4 papers
+
+Reports: `review-stage/fulltext-audit-2026-11-29/w5.md`–`w8.md`. None falsifies Claim 1 or Claim 2. Every paper §4 cites by id is now read in full.
+- TraceLab (2606.30560): the "median ≈132K, 79% > 64K" figures are Penelope's analysis of TraceLab release v0.0.2; the 15.6K shared prefix is from Trace Commons. TraceLab itself reports a 95.7% token-weighted hit rate (provider-reported) with 5.3x prefill amplification, so it is not evidence of *low* reuse.
+- Beyond Token Savings (2609.32961): the 20–80% slowdown is Qwen on Terminal-Bench, with prefix caching disabled; the paper attributes it to extra calls and summarization. Not cache-state evidence; cost is estimated under an assumed discount.
+- Plans Fade Fast (2606.22953): the 22.0% policy is a recency-only window (system prompt + four recent messages), descriptive, "cannot be attributed to plan removal".
+- 2610.07782: cost is measured (CI excludes zero); the benefit is unresolved. Its three "memory tiers" are measured, not governed.
+- HeMeR's MemRL baseline is HeMeR's own text-memory reimplementation (word-overlap retrieval).
+- Closest serving-side characterizations: AgentSysBench (KV size, eviction, compaction cost in SGLang and production traces; no task quality) and SmoothAgent (harness-to-engine lookahead in shared SGLang; no memory layer).
+- Venues from the PDFs: EPIC ICML 2025; SmoothAgent PVLDB 20 (template header); Plans Fade Fast COLM 2026 workshop; 2610.07782 MLSys workshop at NeurIPS 2026. Nexus is single-author.
